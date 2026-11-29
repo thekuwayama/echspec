@@ -169,13 +169,7 @@ module EchSpec
           key_schedule.server_handshake_write_key,
           key_schedule.server_handshake_write_iv
         )
-        recv, = conn.recv_message(hs_rcipher)
-        stack << recv
-        if recv.is_a?(TTTLS13::Message::ChangeCipherSpec)
-          recv, = conn.recv_message(hs_rcipher)
-          stack << recv
-        end
-
+        recv = conn.recv_message_skipping_ccs(hs_rcipher, stack)
         raise Error::BeforeTargetSituationError, 'not received EncryptedExtensions' \
           unless recv.is_a?(TTTLS13::Message::EncryptedExtensions)
 
