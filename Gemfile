@@ -7,7 +7,7 @@ gem 'tttls1.3'
 group :development do
   gem 'rake', '13.2.1'
   gem 'rspec'
-  gem 'rubocop', '1.82.1'
+  gem 'rubocop', '1.93.0'
 end
 
 gemspec

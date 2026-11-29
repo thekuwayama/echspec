@@ -17,7 +17,6 @@ module EchSpec
       end
 
       # rubocop: disable Metrics/CyclomaticComplexity
-      # rubocop: disable Metrics/PerceivedComplexity
       def self.msg2name(msg)
         case msg
         in TTTLS13::Message::ClientHello if msg.ch_inner?
@@ -49,10 +48,8 @@ module EchSpec
         end
       end
       # rubocop: enable Metrics/CyclomaticComplexity
-      # rubocop: enable Metrics/PerceivedComplexity
 
       # rubocop: disable Metrics/CyclomaticComplexity
-      # rubocop: disable Metrics/PerceivedComplexity
       def self.obj2json(obj)
         case obj
         in OpenSSL::X509::Certificate
@@ -83,7 +80,6 @@ module EchSpec
         end
       end
       # rubocop: enable Metrics/CyclomaticComplexity
-      # rubocop: enable Metrics/PerceivedComplexity
     end
   end
 end
