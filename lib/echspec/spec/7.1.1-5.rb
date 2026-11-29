@@ -73,9 +73,10 @@ module EchSpec
 
         recv, = conn.recv_message(TTTLS13::Cryptograph::Passer.new)
         @stack << recv
-
-        recv, = conn.recv_message(TTTLS13::Cryptograph::Passer.new) \
-          if recv.is_a?(TTTLS13::Message::ChangeCipherSpec)
+        if recv.is_a?(TTTLS13::Message::ChangeCipherSpec)
+          recv, = conn.recv_message(TTTLS13::Cryptograph::Passer.new)
+          @stack << recv
+        end
         recv
       end
     end

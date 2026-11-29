@@ -1,5 +1,6 @@
 module EchSpec
   module Spec
+    # rubocop: disable Metrics/ClassLength
     class Spec7_1_1_2 < WithSocket
       # If the client-facing server accepted ECH, it checks that the second
       # ClientHelloOuter also contains the "encrypted_client_hello"
@@ -156,9 +157,10 @@ module EchSpec
 
         recv, = conn.recv_message(TTTLS13::Cryptograph::Passer.new)
         @stack << recv
-
-        recv, = conn.recv_message(TTTLS13::Cryptograph::Passer.new) \
-          if recv.is_a?(TTTLS13::Message::ChangeCipherSpec)
+        if recv.is_a?(TTTLS13::Message::ChangeCipherSpec)
+          recv, = conn.recv_message(TTTLS13::Cryptograph::Passer.new)
+          @stack << recv
+        end
         recv
       end
 
@@ -188,12 +190,14 @@ module EchSpec
 
         recv, = conn.recv_message(TTTLS13::Cryptograph::Passer.new)
         @stack << recv
-
-        recv, = conn.recv_message(TTTLS13::Cryptograph::Passer.new) \
-          if recv.is_a?(TTTLS13::Message::ChangeCipherSpec)
+        if recv.is_a?(TTTLS13::Message::ChangeCipherSpec)
+          recv, = conn.recv_message(TTTLS13::Cryptograph::Passer.new)
+          @stack << recv
+        end
         recv
       end
 
+      # rubocop: disable Metrics/AbcSize
       # rubocop: disable Metrics/MethodLength
       def send_2nd_ch_changed_config_id(socket, hostname, ech_config)
         conn, inner1, ch1, hrr, = TLS13Client.recv_hrr(socket, hostname, ech_config, @stack)
@@ -227,11 +231,13 @@ module EchSpec
 
         recv, = conn.recv_message(TTTLS13::Cryptograph::Passer.new)
         @stack << recv
-
-        recv, = conn.recv_message(TTTLS13::Cryptograph::Passer.new) \
-          if recv.is_a?(TTTLS13::Message::ChangeCipherSpec)
+        if recv.is_a?(TTTLS13::Message::ChangeCipherSpec)
+          recv, = conn.recv_message(TTTLS13::Cryptograph::Passer.new)
+          @stack << recv
+        end
         recv
       end
+      # rubocop: enable Metrics/AbcSize
       # rubocop: enable Metrics/MethodLength
 
       # rubocop: disable Metrics/AbcSize
@@ -272,13 +278,15 @@ module EchSpec
 
         recv, = conn.recv_message(TTTLS13::Cryptograph::Passer.new)
         @stack << recv
-
-        recv, = conn.recv_message(TTTLS13::Cryptograph::Passer.new) \
-          if recv.is_a?(TTTLS13::Message::ChangeCipherSpec)
+        if recv.is_a?(TTTLS13::Message::ChangeCipherSpec)
+          recv, = conn.recv_message(TTTLS13::Cryptograph::Passer.new)
+          @stack << recv
+        end
         recv
       end
       # rubocop: enable Metrics/AbcSize
       # rubocop: enable Metrics/MethodLength
     end
+    # rubocop: enable Metrics/ClassLength
   end
 end
