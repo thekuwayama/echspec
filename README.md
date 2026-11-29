@@ -62,8 +62,8 @@ TLS Encrypted Client Hello Server
         ✔ MUST abort with an "illegal_parameter" alert, if any extension is referenced in OuterExtensions more than once. [5.1-10]
         ✔ MUST abort with an "illegal_parameter" alert, if "encrypted_client_hello" is referenced in OuterExtensions. [5.1-10]
         ✔ MUST abort with an "illegal_parameter" alert, if the extensions in ClientHelloOuter corresponding to those in OuterExtensions do not occur in the same order. [5.1-10]
-        ✔ MUST abort with an "illegal_parameter" alert, if ECHClientHello.type is not a valid ECHClientHelloType in ClientHelloInner. [7-5]
-        x MUST abort with an "illegal_parameter" alert, if ECHClientHello.type is not a valid ECHClientHelloType in ClientHelloOuter. [7-5]
+        ✔ MUST abort with an "illegal_parameter" alert, if ECHClientHello.type is not a valid ECHClientHelloType in ClientHelloInner. [7-3]
+        x MUST abort with an "illegal_parameter" alert, if ECHClientHello.type is not a valid ECHClientHelloType in ClientHelloOuter. [7-3]
         ✔ MUST abort with an "illegal_parameter" alert, if ClientHelloInner offers TLS 1.2 or below. [7.1-11]
         ✔ MUST include the "encrypted_client_hello" extension in its EncryptedExtensions with the "retry_configs" field set to one or more ECHConfig. [7.1-14.2.1]
         ✔ MUST abort with a "missing_extension" alert, if 2nd ClientHelloOuter does not contains the "encrypted_client_hello" extension. [7.1.1-2]
@@ -73,8 +73,8 @@ TLS Encrypted Client Hello Server
 
 Failures:
 
-        1) MUST abort with an "illegal_parameter" alert, if ECHClientHello.type is not a valid ECHClientHelloType in ClientHelloOuter. [7-5]
-                https://datatracker.ietf.org/doc/html/rfc9849#section-7-5
+        1) MUST abort with an "illegal_parameter" alert, if ECHClientHello.type is not a valid ECHClientHelloType in ClientHelloOuter. [7-3]
+                https://datatracker.ietf.org/doc/html/rfc9849#section-7-3
                 did not send expected alert: illegal_parameter
 
 1 failure
@@ -114,7 +114,7 @@ TLS Encrypted Client Hello Server
 Using the `-v` or `--verbose` option provides a message stack if an error occurs. The message stack is formatted as JSON.
 
 ```sh-session
-$ echspec run -s 7-5 -v research.cloudflare.com 2>&1 > /dev/null | jq .
+$ echspec run -s 7-3 -v research.cloudflare.com 2>&1 > /dev/null | jq .
 ````
 
 <details>
