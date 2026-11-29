@@ -78,6 +78,26 @@ module EchSpec
       def message_stack
         @stack.marshal
       end
+
+      # @param ee [TTTLS13::Message::EncryptedExtensions]
+      #
+      # @return [EchSpec::Ok | Err]
+      def validate_ee_ech(ee)
+        # Extensions#[] returns nil for UnknownExtension, so use super_fetch.
+        ex = ee.extensions.super_fetch(TTTLS13::Message::ExtensionType::ENCRYPTED_CLIENT_HELLO, nil)
+        case ex
+        in TTTLS13::Message::Extension::ECHEncryptedExtensions
+          return Err.new('EncryptedExtensions "encrypted_client_hello" extension did not have "retry_configs"', message_stack) \
+            if ex.retry_configs.nil? || ex.retry_configs.empty?
+
+          Ok.new(nil)
+        in nil
+          Err.new('EncryptedExtensions did not include "encrypted_client_hello" extension', message_stack)
+        in TTTLS13::Message::Extension::UnknownExtension
+          # tttls1.3 deserializes the extension whose length field mismatches as UnknownExtension
+          Err.new('EncryptedExtensions "encrypted_client_hello" extension could not be decoded', message_stack)
+        end
+      end
     end
   end
 end
@@ -179,7 +199,7 @@ module EchSpec
         groups = [Spec5_11, Spec5_1_9, Spec5_1_10]
 
         # https://datatracker.ietf.org/doc/html/rfc9849#section-7
-        groups += [Spec7_3, Spec7_1_11, Spec7_1_14_2_1, Spec7_1_1_2, Spec7_1_1_5, Spec7_2_1]
+        groups += [Spec7_3, Spec7_1_11, Spec7_1_14_2_1, Spec7_1_1_2, Spec7_1_1_5, Spec7_1_1_7, Spec7_2_1]
 
         groups.map(&:spec_group)
       end
