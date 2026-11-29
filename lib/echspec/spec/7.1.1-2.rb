@@ -23,6 +23,10 @@ module EchSpec
             SpecCase.new(
               'MUST abort with an "illegal_parameter" alert, if 2nd ClientHelloOuter "encrypted_client_hello" enc is not empty.',
               method(:validate_2nd_ch_unchanged_ech)
+            ),
+            SpecCase.new(
+              'MUST abort with an "illegal_parameter" alert, if 2nd ClientHelloOuter "encrypted_client_hello" config_id is changed.',
+              method(:validate_2nd_ch_changed_config_id)
             )
           ]
         )
@@ -69,6 +73,30 @@ module EchSpec
       def do_validate_2nd_ch_unchanged_ech(hostname, port, ech_config)
         with_socket(hostname, port) do |socket|
           recv = send_2nd_ch_unchanged_ech(socket, hostname, ech_config)
+          return Err.new('did not send expected alert: illegal_parameter', message_stack) \
+            unless Spec.expect_alert(recv, :illegal_parameter)
+
+          Ok.new(nil)
+        end
+      end
+
+      # @param hostname [String]
+      # @param port [Integer]
+      # @param ech_config [ECHConfig]
+      #
+      # @return [EchSpec::Ok | Err]
+      def self.validate_2nd_ch_changed_config_id(hostname, port, ech_config)
+        Spec7_1_1_2.new.do_validate_2nd_ch_changed_config_id(hostname, port, ech_config)
+      end
+
+      # @param hostname [String]
+      # @param port [Integer]
+      # @param ech_config [ECHConfig]
+      #
+      # @return [EchSpec::Ok | Err]
+      def do_validate_2nd_ch_changed_config_id(hostname, port, ech_config)
+        with_socket(hostname, port) do |socket|
+          recv = send_2nd_ch_changed_config_id(socket, hostname, ech_config)
           return Err.new('did not send expected alert: illegal_parameter', message_stack) \
             unless Spec.expect_alert(recv, :illegal_parameter)
 
@@ -137,6 +165,46 @@ module EchSpec
           if recv.is_a?(TTTLS13::Message::ChangeCipherSpec)
         recv
       end
+
+      # rubocop: disable Metrics/MethodLength
+      def send_2nd_ch_changed_config_id(socket, hostname, ech_config)
+        conn, inner1, ch1, hrr, = TLS13Client.recv_hrr(socket, hostname, ech_config, @stack)
+        # send 2nd ClientHello with changed config_id
+        ech1 = ch1.extensions[TTTLS13::Message::ExtensionType::ENCRYPTED_CLIENT_HELLO]
+        new_exs = TLS13Client.gen_newch_extensions(ch1, hrr)
+        new_exs[TTTLS13::Message::ExtensionType::ENCRYPTED_CLIENT_HELLO] =
+          TTTLS13::Message::Extension::ECHClientHello.new_outer(
+            cipher_suite: ech1.cipher_suite,
+            config_id: (ech1.config_id + 1) % 256,
+            enc: '',
+            payload: ech1.payload
+          )
+        ch = TTTLS13::Message::ClientHello.new(
+          legacy_version: ch1.legacy_version,
+          random: ch1.random,
+          legacy_session_id: ch1.legacy_session_id,
+          cipher_suites: ch1.cipher_suites,
+          legacy_compression_methods: ch1.legacy_compression_methods,
+          extensions: new_exs
+        )
+        conn.send_record(
+          TTTLS13::Message::Record.new(
+            type: TTTLS13::Message::ContentType::HANDSHAKE,
+            messages: [ch],
+            cipher: TTTLS13::Cryptograph::Passer.new
+          )
+        )
+        @stack << inner1
+        @stack << ch
+
+        recv, = conn.recv_message(TTTLS13::Cryptograph::Passer.new)
+        @stack << recv
+
+        recv, = conn.recv_message(TTTLS13::Cryptograph::Passer.new) \
+          if recv.is_a?(TTTLS13::Message::ChangeCipherSpec)
+        recv
+      end
+      # rubocop: enable Metrics/MethodLength
     end
   end
 end
