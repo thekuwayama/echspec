@@ -26,6 +26,20 @@ module EchSpec
 
         [message, orig_msg]
       end
+
+      # @param cipher [TTTLS13::Cryptograph::$Object]
+      # @param stack [EchSpec::Log::MessageStack]
+      #
+      # @return [TTTLS13::Message::$Object]
+      def recv_message_skipping_ccs(cipher, stack)
+        recv, = recv_message(cipher)
+        stack << recv
+        if recv.is_a?(TTTLS13::Message::ChangeCipherSpec)
+          recv, = recv_message(cipher)
+          stack << recv
+        end
+        recv
+      end
     end
 
     class << self

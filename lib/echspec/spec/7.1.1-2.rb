@@ -1,6 +1,5 @@
 module EchSpec
   module Spec
-    # rubocop: disable Metrics/ClassLength
     class Spec7_1_1_2 < WithSocket
       # If the client-facing server accepted ECH, it checks that the second
       # ClientHelloOuter also contains the "encrypted_client_hello"
@@ -155,13 +154,7 @@ module EchSpec
         )
         @stack << ch
 
-        recv, = conn.recv_message(TTTLS13::Cryptograph::Passer.new)
-        @stack << recv
-        if recv.is_a?(TTTLS13::Message::ChangeCipherSpec)
-          recv, = conn.recv_message(TTTLS13::Cryptograph::Passer.new)
-          @stack << recv
-        end
-        recv
+        conn.recv_message_skipping_ccs(TTTLS13::Cryptograph::Passer.new, @stack)
       end
 
       def send_2nd_ch_unchanged_ech(socket, hostname, ech_config)
@@ -188,17 +181,9 @@ module EchSpec
         @stack << inner1
         @stack << ch
 
-        recv, = conn.recv_message(TTTLS13::Cryptograph::Passer.new)
-        @stack << recv
-        if recv.is_a?(TTTLS13::Message::ChangeCipherSpec)
-          recv, = conn.recv_message(TTTLS13::Cryptograph::Passer.new)
-          @stack << recv
-        end
-        recv
+        conn.recv_message_skipping_ccs(TTTLS13::Cryptograph::Passer.new, @stack)
       end
 
-      # rubocop: disable Metrics/AbcSize
-      # rubocop: disable Metrics/MethodLength
       def send_2nd_ch_changed_config_id(socket, hostname, ech_config)
         conn, inner1, ch1, hrr, = TLS13Client.recv_hrr(socket, hostname, ech_config, @stack)
         # send 2nd ClientHello with changed config_id
@@ -229,18 +214,9 @@ module EchSpec
         @stack << inner1
         @stack << ch
 
-        recv, = conn.recv_message(TTTLS13::Cryptograph::Passer.new)
-        @stack << recv
-        if recv.is_a?(TTTLS13::Message::ChangeCipherSpec)
-          recv, = conn.recv_message(TTTLS13::Cryptograph::Passer.new)
-          @stack << recv
-        end
-        recv
+        conn.recv_message_skipping_ccs(TTTLS13::Cryptograph::Passer.new, @stack)
       end
-      # rubocop: enable Metrics/AbcSize
-      # rubocop: enable Metrics/MethodLength
 
-      # rubocop: disable Metrics/AbcSize
       # rubocop: disable Metrics/MethodLength
       def send_2nd_ch_changed_cipher_suite(socket, hostname, ech_config)
         conn, inner1, ch1, hrr, = TLS13Client.recv_hrr(socket, hostname, ech_config, @stack)
@@ -276,17 +252,9 @@ module EchSpec
         @stack << inner1
         @stack << ch
 
-        recv, = conn.recv_message(TTTLS13::Cryptograph::Passer.new)
-        @stack << recv
-        if recv.is_a?(TTTLS13::Message::ChangeCipherSpec)
-          recv, = conn.recv_message(TTTLS13::Cryptograph::Passer.new)
-          @stack << recv
-        end
-        recv
+        conn.recv_message_skipping_ccs(TTTLS13::Cryptograph::Passer.new, @stack)
       end
-      # rubocop: enable Metrics/AbcSize
       # rubocop: enable Metrics/MethodLength
     end
-    # rubocop: enable Metrics/ClassLength
   end
 end

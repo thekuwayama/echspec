@@ -49,9 +49,7 @@ module EchSpec
       end
 
       # rubocop: disable Metrics/AbcSize
-      # rubocop: disable Metrics/CyclomaticComplexity
       # rubocop: disable Metrics/MethodLength
-      # rubocop: disable Metrics/PerceivedComplexity
       def send_2nd_ch_with_greased_ech(socket, hostname)
         # send 1st ClientHello with greased ech
         conn = TLS13Client::Connection.new(socket, :client)
@@ -118,12 +116,7 @@ module EchSpec
         @stack << ch
 
         # receive ServerHello
-        recv, = conn.recv_message(TTTLS13::Cryptograph::Passer.new)
-        @stack << recv
-        if recv.is_a?(TTTLS13::Message::ChangeCipherSpec)
-          recv, = conn.recv_message(TTTLS13::Cryptograph::Passer.new)
-          @stack << recv
-        end
+        recv = conn.recv_message_skipping_ccs(TTTLS13::Cryptograph::Passer.new, @stack)
         raise Error::BeforeTargetSituationError, 'not received ServerHello' \
           unless recv.is_a?(TTTLS13::Message::ServerHello) && !recv.hrr?
 
@@ -146,21 +139,14 @@ module EchSpec
           key_schedule.server_handshake_write_key,
           key_schedule.server_handshake_write_iv
         )
-        recv, = conn.recv_message(hs_rcipher)
-        @stack << recv
-        if recv.is_a?(TTTLS13::Message::ChangeCipherSpec)
-          recv, = conn.recv_message(hs_rcipher)
-          @stack << recv
-        end
+        recv = conn.recv_message_skipping_ccs(hs_rcipher, @stack)
         raise Error::BeforeTargetSituationError, 'not received EncryptedExtensions' \
           unless recv.is_a?(TTTLS13::Message::EncryptedExtensions)
 
         recv
       end
       # rubocop: enable Metrics/AbcSize
-      # rubocop: enable Metrics/CyclomaticComplexity
       # rubocop: enable Metrics/MethodLength
-      # rubocop: enable Metrics/PerceivedComplexity
     end
   end
 end
