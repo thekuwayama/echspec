@@ -51,28 +51,33 @@ module EchSpec
       # rubocop: disable Metrics/AbcSize
       # rubocop: disable Metrics/CyclomaticComplexity
       # rubocop: disable Metrics/MethodLength
+      # rubocop: disable Metrics/PerceivedComplexity
       def send_2nd_ch_with_greased_ech(socket, hostname)
         # send 1st ClientHello with greased ech
         conn = TLS13Client::Connection.new(socket, :client)
+        inner_ech = TTTLS13::Message::Extension::ECHClientHello.new_inner
         exs, = TLS13Client.gen_ch_extensions(hostname)
         # for HRR
-        exs[TTTLS13::Message::ExtensionType::KEY_SHARE] = TTTLS13::Message::Extension::KeyShare.new(
+        key_share = TTTLS13::Message::Extension::KeyShare.new(
           msg_type: TTTLS13::Message::HandshakeType::CLIENT_HELLO,
           key_share_entry: [] # empty client_shares vector
         )
-        ch1 = TTTLS13::Ech.new_greased_ch(
-          TTTLS13::Message::ClientHello.new(
-            cipher_suites: TTTLS13::CipherSuites.new(
-              [
-                TTTLS13::CipherSuite::TLS_AES_256_GCM_SHA384,
-                TTTLS13::CipherSuite::TLS_CHACHA20_POLY1305_SHA256,
-                TTTLS13::CipherSuite::TLS_AES_128_GCM_SHA256
-              ]
-            ),
-            extensions: exs
+        exs[TTTLS13::Message::ExtensionType::KEY_SHARE] = key_share
+        inner = TTTLS13::Message::ClientHello.new(
+          cipher_suites: TTTLS13::CipherSuites.new(
+            [
+              TTTLS13::CipherSuite::TLS_AES_256_GCM_SHA384,
+              TTTLS13::CipherSuite::TLS_CHACHA20_POLY1305_SHA256,
+              TTTLS13::CipherSuite::TLS_AES_128_GCM_SHA256
+            ]
           ),
-          TTTLS13::Ech.new_grease_ech
+          extensions: exs.merge(
+            TTTLS13::Message::ExtensionType::ENCRYPTED_CLIENT_HELLO => inner_ech
+          )
         )
+        @stack << inner
+
+        ch1 = TTTLS13::Ech.new_greased_ch(inner, TTTLS13::Ech.new_grease_ech)
         conn.send_record(
           TTTLS13::Message::Record.new(
             type: TTTLS13::Message::ContentType::HANDSHAKE,
@@ -87,6 +92,8 @@ module EchSpec
         @stack << hrr
         raise Error::BeforeTargetSituationError, 'did not send expected handshake message: HelloRetryRequest' \
           unless hrr.is_a?(TTTLS13::Message::ServerHello) && hrr.hrr?
+        raise Error::BeforeTargetSituationError, 'HelloRetryRequest did not include "key_share" extension' \
+          unless hrr.extensions.include?(TTTLS13::Message::ExtensionType::KEY_SHARE)
 
         # send 2nd ClientHello; the greased ech is copied from 1st ClientHello
         new_exs = TLS13Client.gen_newch_extensions(ch1, hrr)
@@ -112,9 +119,11 @@ module EchSpec
 
         # receive ServerHello
         recv, = conn.recv_message(TTTLS13::Cryptograph::Passer.new)
-        recv, = conn.recv_message(TTTLS13::Cryptograph::Passer.new) \
-          if recv.is_a?(TTTLS13::Message::ChangeCipherSpec)
         @stack << recv
+        if recv.is_a?(TTTLS13::Message::ChangeCipherSpec)
+          recv, = conn.recv_message(TTTLS13::Cryptograph::Passer.new)
+          @stack << recv
+        end
         raise Error::BeforeTargetSituationError, 'not received ServerHello' \
           unless recv.is_a?(TTTLS13::Message::ServerHello) && !recv.hrr?
 
@@ -138,9 +147,11 @@ module EchSpec
           key_schedule.server_handshake_write_iv
         )
         recv, = conn.recv_message(hs_rcipher)
-        recv, = conn.recv_message(hs_rcipher) \
-          if recv.is_a?(TTTLS13::Message::ChangeCipherSpec)
         @stack << recv
+        if recv.is_a?(TTTLS13::Message::ChangeCipherSpec)
+          recv, = conn.recv_message(hs_rcipher)
+          @stack << recv
+        end
         raise Error::BeforeTargetSituationError, 'not received EncryptedExtensions' \
           unless recv.is_a?(TTTLS13::Message::EncryptedExtensions)
 
@@ -149,6 +160,7 @@ module EchSpec
       # rubocop: enable Metrics/AbcSize
       # rubocop: enable Metrics/CyclomaticComplexity
       # rubocop: enable Metrics/MethodLength
+      # rubocop: enable Metrics/PerceivedComplexity
     end
   end
 end
