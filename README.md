@@ -295,7 +295,7 @@ $ echspec run -s 7-3 -v research.cloudflare.com 2>&1 > /dev/null | jq .
 
 ### gen_configs
 
-You can generate an ECHConfig PEM file the following:
+You can generate an ECHConfig PEM file, in the format defined in [RFC 9934](https://datatracker.ietf.org/doc/html/rfc9934), the following:
 
 ```sh-session
 $ echspec gen_configs echconfigs.pem
