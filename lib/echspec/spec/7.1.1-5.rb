@@ -48,16 +48,15 @@ module EchSpec
       end
 
       def send_2nd_ch_with_undecryptable_ech(socket, hostname, ech_config)
-        conn, _inner1, ch1, hrr, ech_state = TLS13Client.recv_hrr(socket, hostname, ech_config, @stack)
+        conn, inner1, _ch1, hrr, ech_state = TLS13Client.recv_hrr(socket, hostname, ech_config, @stack)
         # send 2nd ClientHello with undecryptable ech
-        new_exs = TLS13Client.gen_newch_extensions(ch1, hrr)
         inner = TTTLS13::Message::ClientHello.new(
-          legacy_version: ch1.legacy_version,
-          random: ch1.random,
-          legacy_session_id: ch1.legacy_session_id,
-          cipher_suites: ch1.cipher_suites,
-          legacy_compression_methods: ch1.legacy_compression_methods,
-          extensions: new_exs
+          legacy_version: inner1.legacy_version,
+          random: inner1.random,
+          legacy_session_id: inner1.legacy_session_id,
+          cipher_suites: inner1.cipher_suites,
+          legacy_compression_methods: inner1.legacy_compression_methods,
+          extensions: TLS13Client.gen_newch_extensions(inner1, hrr)
         )
         ech_state.ctx.increment_seq # invalidly increment of the sequence number
         ch, inner = TTTLS13::Ech.offer_new_ech(inner, ech_state)
