@@ -112,16 +112,14 @@ module EchSpec
 
       # @param socket [TCPSocket]
       # @param hostname [String]
-      # @param stack [EchSpec::Log::MessageStack | nil]
+      # @param stack [EchSpec::Log::MessageStack]
       #
       # @raise [EchSpec::Error::BeforeTargetSituationError]
       #
       # @return [TTTLS13::Message::EncryptedExtensions]
       # rubocop: disable Metrics/AbcSize
-      # rubocop: disable Metrics/CyclomaticComplexity
       # rubocop: disable Metrics/MethodLength
-      # rubocop: disable Metrics/PerceivedComplexity
-      def send_ch_with_greased_ech(socket, hostname, stack = nil)
+      def send_ch_with_greased_ech(socket, hostname, stack)
         conn = TLS13Client::Connection.new(socket, :client)
         inner_ech = TTTLS13::Message::Extension::ECHClientHello.new_inner
         exs, shared_secret = TLS13Client.gen_ch_extensions(hostname)
@@ -137,7 +135,7 @@ module EchSpec
             TTTLS13::Message::ExtensionType::ENCRYPTED_CLIENT_HELLO => inner_ech
           )
         )
-        stack << inner if stack
+        stack << inner
 
         ch = TTTLS13::Ech.new_greased_ch(inner, TTTLS13::Ech.new_grease_ech)
         conn.send_record(
@@ -147,10 +145,10 @@ module EchSpec
             cipher: TTTLS13::Cryptograph::Passer.new
           )
         )
-        stack << ch if stack
+        stack << ch
 
         recv, = conn.recv_message(TTTLS13::Cryptograph::Passer.new)
-        stack << recv if stack
+        stack << recv
         raise Error::BeforeTargetSituationError, 'not received ServerHello' \
           unless recv.is_a?(TTTLS13::Message::ServerHello) && !recv.hrr?
 
@@ -172,10 +170,10 @@ module EchSpec
           key_schedule.server_handshake_write_iv
         )
         recv, = conn.recv_message(hs_rcipher)
-        stack << recv if stack
+        stack << recv
         if recv.is_a?(TTTLS13::Message::ChangeCipherSpec)
           recv, = conn.recv_message(hs_rcipher)
-          stack << recv if stack
+          stack << recv
         end
 
         raise Error::BeforeTargetSituationError, 'not received EncryptedExtensions' \
@@ -183,11 +181,9 @@ module EchSpec
 
         recv
       end
-      # rubocop: enable Metrics/AbcSize
-      # rubocop: enable Metrics/CyclomaticComplexity
-      # rubocop: enable Metrics/MethodLength
-      # rubocop: enable Metrics/PerceivedComplexity
 
+      # rubocop: enable Metrics/AbcSize
+      # rubocop: enable Metrics/MethodLength
       # @param conf [ECHConfig::ECHConfigContents::HpkeKeyConfig]
       #
       # @return [Boolean]

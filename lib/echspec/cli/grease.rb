@@ -8,7 +8,7 @@ module EchSpec
 
         TTTLS13::Logging.logger.level = Logger::WARN
         socket = TCPSocket.new(hostname, port)
-        recv = TLS13Client.send_ch_with_greased_ech(socket, hostname)
+        recv = TLS13Client.send_ch_with_greased_ech(socket, hostname, Log::MessageStack.new)
         ex = recv.extensions[TTTLS13::Message::ExtensionType::ENCRYPTED_CLIENT_HELLO]
 
         if ex.nil? || ex.retry_configs.nil? || ex.retry_configs.empty?
