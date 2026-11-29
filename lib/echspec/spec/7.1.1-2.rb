@@ -154,12 +154,7 @@ module EchSpec
         )
         @stack << ch
 
-        recv, = conn.recv_message(TTTLS13::Cryptograph::Passer.new)
-        @stack << recv
-
-        recv, = conn.recv_message(TTTLS13::Cryptograph::Passer.new) \
-          if recv.is_a?(TTTLS13::Message::ChangeCipherSpec)
-        recv
+        conn.recv_message_skipping_ccs(TTTLS13::Cryptograph::Passer.new, @stack)
       end
 
       def send_2nd_ch_unchanged_ech(socket, hostname, ech_config)
@@ -186,15 +181,9 @@ module EchSpec
         @stack << inner1
         @stack << ch
 
-        recv, = conn.recv_message(TTTLS13::Cryptograph::Passer.new)
-        @stack << recv
-
-        recv, = conn.recv_message(TTTLS13::Cryptograph::Passer.new) \
-          if recv.is_a?(TTTLS13::Message::ChangeCipherSpec)
-        recv
+        conn.recv_message_skipping_ccs(TTTLS13::Cryptograph::Passer.new, @stack)
       end
 
-      # rubocop: disable Metrics/MethodLength
       def send_2nd_ch_changed_config_id(socket, hostname, ech_config)
         conn, inner1, ch1, hrr, = TLS13Client.recv_hrr(socket, hostname, ech_config, @stack)
         # send 2nd ClientHello with changed config_id
@@ -225,16 +214,9 @@ module EchSpec
         @stack << inner1
         @stack << ch
 
-        recv, = conn.recv_message(TTTLS13::Cryptograph::Passer.new)
-        @stack << recv
-
-        recv, = conn.recv_message(TTTLS13::Cryptograph::Passer.new) \
-          if recv.is_a?(TTTLS13::Message::ChangeCipherSpec)
-        recv
+        conn.recv_message_skipping_ccs(TTTLS13::Cryptograph::Passer.new, @stack)
       end
-      # rubocop: enable Metrics/MethodLength
 
-      # rubocop: disable Metrics/AbcSize
       # rubocop: disable Metrics/MethodLength
       def send_2nd_ch_changed_cipher_suite(socket, hostname, ech_config)
         conn, inner1, ch1, hrr, = TLS13Client.recv_hrr(socket, hostname, ech_config, @stack)
@@ -270,14 +252,8 @@ module EchSpec
         @stack << inner1
         @stack << ch
 
-        recv, = conn.recv_message(TTTLS13::Cryptograph::Passer.new)
-        @stack << recv
-
-        recv, = conn.recv_message(TTTLS13::Cryptograph::Passer.new) \
-          if recv.is_a?(TTTLS13::Message::ChangeCipherSpec)
-        recv
+        conn.recv_message_skipping_ccs(TTTLS13::Cryptograph::Passer.new, @stack)
       end
-      # rubocop: enable Metrics/AbcSize
       # rubocop: enable Metrics/MethodLength
     end
   end

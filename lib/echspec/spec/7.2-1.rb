@@ -94,10 +94,7 @@ module EchSpec
         @stack << inner2
         @stack << ch
 
-        recv, = conn.recv_message(TTTLS13::Cryptograph::Passer.new)
-        recv, = conn.recv_message(TTTLS13::Cryptograph::Passer.new) \
-          if recv.is_a?(TTTLS13::Message::ChangeCipherSpec)
-        @stack << recv
+        recv = conn.recv_message_skipping_ccs(TTTLS13::Cryptograph::Passer.new, @stack)
         return [recv, nil] unless recv.is_a?(TTTLS13::Message::ServerHello) && !recv.hrr?
 
         transcript[TTTLS13::CH] = [inner2, inner2.serialize]
