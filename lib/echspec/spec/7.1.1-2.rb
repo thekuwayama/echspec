@@ -21,7 +21,7 @@ module EchSpec
               method(:validate_2nd_ch_missing_ech)
             ),
             SpecCase.new(
-              'MUST abort with an "illegal_parameter" alert, if 2nd ClientHelloOuter "encrypted_client_hello" enc is empty.',
+              'MUST abort with an "illegal_parameter" alert, if 2nd ClientHelloOuter "encrypted_client_hello" enc is not empty.',
               method(:validate_2nd_ch_unchanged_ech)
             )
           ]
