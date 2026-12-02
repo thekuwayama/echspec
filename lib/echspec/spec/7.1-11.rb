@@ -244,8 +244,6 @@ module EchSpec
 
       def send_ch_inner_with_malformed_ech(socket, hostname, ech_config)
         conn = TLS13Client::Connection.new(socket, :client)
-        # ClientHelloInner with "encrypted_client_hello" of type inner,
-        # followed by the fields of type outer
         inner_ech = MalformedInnerEch.new(TTTLS13::Ech.new_grease_ech)
         exs, = TLS13Client.gen_ch_extensions(hostname)
         inner = TTTLS13::Message::ClientHello.new(
@@ -279,6 +277,22 @@ module EchSpec
         recv
       end
 
+      # The well-formed ECHClientHello has no fields after type inner:
+      #
+      #     struct {
+      #        ECHClientHelloType type;
+      #        select (ECHClientHello.type) {
+      #            case outer:
+      #                HpkeSymmetricCipherSuite cipher_suite;
+      #                uint8 config_id;
+      #                opaque enc<0..2^16-1>;
+      #                opaque payload<1..2^16-1>;
+      #            case inner:
+      #                Empty;
+      #        };
+      #     } ECHClientHello;
+      #
+      # https://datatracker.ietf.org/doc/html/rfc9849#section-5
       class MalformedInnerEch < TTTLS13::Message::Extension::ECHClientHello
         using TTTLS13::Refinements
 
