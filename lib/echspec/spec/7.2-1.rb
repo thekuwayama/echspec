@@ -41,7 +41,7 @@ module EchSpec
           return Err.new('did not send expected handshake message: ServerHello', message_stack) \
             unless recv.is_a?(TTTLS13::Message::ServerHello) && !recv.hrr?
 
-          validate_sh_confirmation(confirmation, recv)
+          validate_sh_random(confirmation, recv)
         end
       end
 
@@ -49,10 +49,10 @@ module EchSpec
       # @param sh [TTTLS13::Message::ServerHello]
       #
       # @return [EchSpec::Ok | Err]
-      def validate_sh_confirmation(expected, sh)
+      def validate_sh_random(expected, sh)
         return Ok.new(nil) if sh.random[-8..] == expected
 
-        Err.new('the last 8 bytes of ServerHello.random did not match accept_confirmation, although HelloRetryRequest confirmed ECH acceptance', message_stack)
+        Err.new('the last 8 bytes of ServerHello.random did not match accept_confirmation', message_stack)
       end
 
       # rubocop: disable Metrics/AbcSize

@@ -1,7 +1,7 @@
 require_relative 'spec_helper'
 
 RSpec.describe EchSpec::Spec::Spec7_2_1 do
-  context 'validate_sh_confirmation' do
+  context 'validate_sh_random' do
     def sh(random)
       TTTLS13::Message::ServerHello.new(
         random:,
@@ -23,13 +23,13 @@ RSpec.describe EchSpec::Spec::Spec7_2_1 do
     end
 
     it 'returns Ok, if the last 8 bytes of ServerHello.random match accept_confirmation' do
-      expect(EchSpec::Spec::Spec7_2_1.new.validate_sh_confirmation(confirmation, sh_with_confirmation)).to be_a EchSpec::Ok
+      expect(EchSpec::Spec::Spec7_2_1.new.validate_sh_random(confirmation, sh_with_confirmation)).to be_a EchSpec::Ok
     end
 
     it 'returns Err, if the last 8 bytes of ServerHello.random do not match accept_confirmation' do
-      result = EchSpec::Spec::Spec7_2_1.new.validate_sh_confirmation(confirmation, sh_without_confirmation)
+      result = EchSpec::Spec::Spec7_2_1.new.validate_sh_random(confirmation, sh_without_confirmation)
       expect(result).to be_a EchSpec::Err
-      expect(result.details).to eq 'the last 8 bytes of ServerHello.random did not match accept_confirmation, although HelloRetryRequest confirmed ECH acceptance'
+      expect(result.details).to eq 'the last 8 bytes of ServerHello.random did not match accept_confirmation'
     end
   end
 end
