@@ -64,6 +64,7 @@ TLS Encrypted Client Hello Server
         ✔ MUST abort with an "illegal_parameter" alert, if the extensions in ClientHelloOuter corresponding to those in OuterExtensions do not occur in the same order. [5.1-10]
         ✔ MUST abort with an "illegal_parameter" alert, if ECHClientHello.type is not a valid ECHClientHelloType in ClientHelloInner. [7-3]
         x MUST abort with an "illegal_parameter" alert, if ECHClientHello.type is not a valid ECHClientHelloType in ClientHelloOuter. [7-3]
+        x MUST abort with an "illegal_parameter" alert, if ClientHello is received with ECHClientHello.type of inner directly from the network. [7-5]
         ✔ MUST abort with an "illegal_parameter" alert, if ClientHelloInner offers TLS 1.2 or below. [7.1-11]
         ✔ MUST abort with an "illegal_parameter" alert, if ClientHelloInner does not contain the "encrypted_client_hello" extension. [7.1-11]
         ✔ MUST include the "encrypted_client_hello" extension in its EncryptedExtensions with the "retry_configs" field set to one or more ECHConfig. [7.1-14.2.1]
@@ -81,7 +82,11 @@ Failures:
                 https://datatracker.ietf.org/doc/html/rfc9849#section-7-3
                 did not send expected alert: illegal_parameter
 
-1 failure
+        2) MUST abort with an "illegal_parameter" alert, if ClientHello is received with ECHClientHello.type of inner directly from the network. [7-5]
+                https://datatracker.ietf.org/doc/html/rfc9849#section-7-5
+                did not send expected alert: illegal_parameter
+
+2 failure
 ```
 
 By default, `echspec` retrieves ECHConfigs via DNS HTTPS resource records. You can specify a local PEM file using the `-f, --file FILE` option. To test a server on localhost:
