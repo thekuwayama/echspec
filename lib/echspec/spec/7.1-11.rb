@@ -246,7 +246,7 @@ module EchSpec
         conn = TLS13Client::Connection.new(socket, :client)
         # ClientHelloInner with "encrypted_client_hello" of type inner,
         # followed by the fields of type outer
-        inner_ech = MalformedInnerEch.new_inner(TTTLS13::Ech.new_grease_ech)
+        inner_ech = MalformedInnerEch.new(TTTLS13::Ech.new_grease_ech)
         exs, = TLS13Client.gen_ch_extensions(hostname)
         inner = TTTLS13::Message::ClientHello.new(
           cipher_suites: TTTLS13::CipherSuites.new(
@@ -282,11 +282,9 @@ module EchSpec
       class MalformedInnerEch < TTTLS13::Message::Extension::ECHClientHello
         using TTTLS13::Refinements
 
-        # @param ech [TTTLS13::Message::Extension::ECHClientHello] of type outer
-        #
-        # @return [MalformedInnerEch]
-        def self.new_inner(ech)
-          MalformedInnerEch.new(
+        # @param ech [TTTLS13::Message::Extension::ECHClientHello] of type outer; its fields follow type inner
+        def initialize(ech)
+          super(
             type: TTTLS13::Message::Extension::ECHClientHelloType::INNER,
             cipher_suite: ech.cipher_suite,
             config_id: ech.config_id,
