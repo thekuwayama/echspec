@@ -158,7 +158,7 @@ module EchSpec
       end
 
       def send_2nd_ch_unchanged_ech(socket, hostname, ech_config)
-        conn, inner1, ch1, hrr, = TLS13Client.recv_hrr(socket, hostname, ech_config, @stack)
+        conn, _inner1, ch1, hrr, = TLS13Client.recv_hrr(socket, hostname, ech_config, @stack)
         # send 2nd ClientHello with unchanged ech
         new_exs = TLS13Client.gen_newch_extensions(ch1, hrr)
         new_exs[TTTLS13::Message::ExtensionType::ENCRYPTED_CLIENT_HELLO] =
@@ -178,14 +178,13 @@ module EchSpec
             cipher: TTTLS13::Cryptograph::Passer.new
           )
         )
-        @stack << inner1
         @stack << ch
 
         conn.recv_message_skipping_ccs(TTTLS13::Cryptograph::Passer.new, @stack)
       end
 
       def send_2nd_ch_changed_config_id(socket, hostname, ech_config)
-        conn, inner1, ch1, hrr, = TLS13Client.recv_hrr(socket, hostname, ech_config, @stack)
+        conn, _inner1, ch1, hrr, = TLS13Client.recv_hrr(socket, hostname, ech_config, @stack)
         # send 2nd ClientHello with changed config_id
         ech1 = ch1.extensions[TTTLS13::Message::ExtensionType::ENCRYPTED_CLIENT_HELLO]
         new_exs = TLS13Client.gen_newch_extensions(ch1, hrr)
@@ -211,7 +210,6 @@ module EchSpec
             cipher: TTTLS13::Cryptograph::Passer.new
           )
         )
-        @stack << inner1
         @stack << ch
 
         conn.recv_message_skipping_ccs(TTTLS13::Cryptograph::Passer.new, @stack)
@@ -219,7 +217,7 @@ module EchSpec
 
       # rubocop: disable Metrics/MethodLength
       def send_2nd_ch_changed_cipher_suite(socket, hostname, ech_config)
-        conn, inner1, ch1, hrr, = TLS13Client.recv_hrr(socket, hostname, ech_config, @stack)
+        conn, _inner1, ch1, hrr, = TLS13Client.recv_hrr(socket, hostname, ech_config, @stack)
         # send 2nd ClientHello with changed cipher_suite
         ech1 = ch1.extensions[TTTLS13::Message::ExtensionType::ENCRYPTED_CLIENT_HELLO]
         aead_id = ech1.cipher_suite.aead_id.uint16 == HPKE::AES_128_GCM ? HPKE::AES_256_GCM : HPKE::AES_128_GCM
@@ -249,7 +247,6 @@ module EchSpec
             cipher: TTTLS13::Cryptograph::Passer.new
           )
         )
-        @stack << inner1
         @stack << ch
 
         conn.recv_message_skipping_ccs(TTTLS13::Cryptograph::Passer.new, @stack)
