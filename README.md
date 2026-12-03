@@ -67,6 +67,8 @@ TLS Encrypted Client Hello Server
         x MUST abort with an "illegal_parameter" alert, if ClientHello is received with ECHClientHello.type of inner directly from the network. [7-5]
         ✔ MUST abort with an "illegal_parameter" alert, if ClientHelloInner offers TLS 1.2 or below. [7.1-11]
         ✔ MUST abort with an "illegal_parameter" alert, if ClientHelloInner does not contain the "encrypted_client_hello" extension. [7.1-11]
+        ✔ MUST abort with an "illegal_parameter" alert, if ClientHelloInner contains the "encrypted_client_hello" extension of type outer. [7.1-11]
+        ✔ MUST abort with an "illegal_parameter" alert, if ClientHelloInner contains the "encrypted_client_hello" extension of type inner that is not well-formed. [7.1-11]
         ✔ MUST include the "encrypted_client_hello" extension in its EncryptedExtensions with the "retry_configs" field set to one or more ECHConfig. [7.1-14.2.1]
         ✔ MUST abort with a "missing_extension" alert, if 2nd ClientHelloOuter does not contains the "encrypted_client_hello" extension. [7.1.1-2]
         ✔ MUST abort with an "illegal_parameter" alert, if 2nd ClientHelloOuter "encrypted_client_hello" enc is not empty. [7.1.1-2]
