@@ -94,10 +94,7 @@ module EchSpec
           unless hrr.extensions.include?(TTTLS13::Message::ExtensionType::KEY_SHARE)
 
         # send 2nd ClientHello; the greased ech is copied from 1st ClientHello
-        new_exs = TLS13Client.gen_newch_extensions(ch1, hrr)
-        group = hrr.extensions[TTTLS13::Message::ExtensionType::KEY_SHARE].key_share_entry.first.group
-        key_share, shared_secret = TTTLS13::Message::Extension::KeyShare.gen_ch_key_share([group])
-        new_exs[TTTLS13::Message::ExtensionType::KEY_SHARE] = key_share
+        new_exs, shared_secret = TLS13Client.gen_newch_extensions(ch1, hrr)
         ch = TTTLS13::Message::ClientHello.new(
           legacy_version: ch1.legacy_version,
           random: ch1.random,
