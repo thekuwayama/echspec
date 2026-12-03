@@ -154,7 +154,7 @@ module EchSpec
           cipher_suite: ech_state.cipher_suite,
           config_id: ech_state.config_id,
           enc:,
-          payload: '0' * (encoded.length + overhead_len)
+          payload: "\x00" * (encoded.length + overhead_len)
         )
         aad = TTTLS13::Message::ClientHello.new(
           legacy_version: inner.legacy_version,
