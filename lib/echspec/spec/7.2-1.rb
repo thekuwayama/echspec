@@ -14,11 +14,39 @@ module EchSpec
           '7.2-1',
           [
             SpecCase.new(
+              'MUST confirm ECH acceptance in ServerHello.',
+              method(:validate_sh_confirmation)
+            ),
+            SpecCase.new(
               'MUST confirm ECH acceptance in ServerHello, if it confirmed ECH acceptance in HelloRetryRequest.',
               method(:validate_sh_confirmation_after_hrr)
             )
           ]
         )
+      end
+
+      # @param hostname [String]
+      # @param port [Integer]
+      # @param ech_config [ECHConfig]
+      #
+      # @return [EchSpec::Ok | Err]
+      def self.validate_sh_confirmation(hostname, port, ech_config)
+        Spec7_2_1.new.do_validate_sh_confirmation(hostname, port, ech_config)
+      end
+
+      # @param hostname [String]
+      # @param port [Integer]
+      # @param ech_config [ECHConfig]
+      #
+      # @return [EchSpec::Ok | Err]
+      def do_validate_sh_confirmation(hostname, port, ech_config)
+        with_socket(hostname, port) do |socket|
+          recv, confirmation = send_ch(socket, hostname, ech_config)
+          return Err.new('did not send expected handshake message: ServerHello', message_stack) \
+            unless recv.is_a?(TTTLS13::Message::ServerHello)
+
+          validate_sh_random(confirmation, recv)
+        end
       end
 
       # @param hostname [String]
@@ -41,7 +69,7 @@ module EchSpec
           return Err.new('did not send expected handshake message: ServerHello', message_stack) \
             unless recv.is_a?(TTTLS13::Message::ServerHello) && !recv.hrr?
 
-          validate_sh_confirmation(confirmation, recv)
+          validate_sh_random(confirmation, recv)
         end
       end
 
@@ -49,11 +77,63 @@ module EchSpec
       # @param sh [TTTLS13::Message::ServerHello]
       #
       # @return [EchSpec::Ok | Err]
-      def validate_sh_confirmation(expected, sh)
+      def validate_sh_random(expected, sh)
         return Ok.new(nil) if sh.random[-8..] == expected
 
-        Err.new('the last 8 bytes of ServerHello.random did not match accept_confirmation, although HelloRetryRequest confirmed ECH acceptance', message_stack)
+        Err.new('the last 8 bytes of ServerHello.random did not match accept_confirmation', message_stack)
       end
+
+      # rubocop: disable Metrics/AbcSize
+      # rubocop: disable Metrics/MethodLength
+      def send_ch(socket, hostname, ech_config)
+        conn = TLS13Client::Connection.new(socket, :client)
+        inner_ech = TTTLS13::Message::Extension::ECHClientHello.new_inner
+        exs, = TLS13Client.gen_ch_extensions(hostname)
+        inner = TTTLS13::Message::ClientHello.new(
+          cipher_suites: TTTLS13::CipherSuites.new(
+            [
+              TTTLS13::CipherSuite::TLS_AES_256_GCM_SHA384,
+              TTTLS13::CipherSuite::TLS_CHACHA20_POLY1305_SHA256,
+              TTTLS13::CipherSuite::TLS_AES_128_GCM_SHA256
+            ]
+          ),
+          extensions: exs.merge(
+            TTTLS13::Message::ExtensionType::ENCRYPTED_CLIENT_HELLO => inner_ech
+          )
+        )
+
+        selector = proc { |x| TLS13Client.select_ech_hpke_cipher_suite(x) }
+        ch, inner, = TTTLS13::Ech.offer_ech(inner, ech_config, selector)
+        conn.send_record(
+          TTTLS13::Message::Record.new(
+            type: TTTLS13::Message::ContentType::HANDSHAKE,
+            messages: [ch],
+            cipher: TTTLS13::Cryptograph::Passer.new
+          )
+        )
+        @stack << inner
+        @stack << ch
+
+        recv, = conn.recv_message(TTTLS13::Cryptograph::Passer.new)
+        @stack << recv
+        raise Error::BeforeTargetSituationError, 'not received ServerHello' \
+          if recv.is_a?(TTTLS13::Message::ServerHello) && recv.hrr?
+        return [recv, nil] unless recv.is_a?(TTTLS13::Message::ServerHello)
+
+        transcript = TTTLS13::Transcript.new
+        transcript[TTTLS13::CH] = [inner, inner.serialize]
+        sh = recv
+        transcript[TTTLS13::SH] = [sh, sh.serialize]
+        # shared_secret is not used to compute accept_confirmation
+        key_schedule = TTTLS13::KeySchedule.new(
+          shared_secret: nil,
+          cipher_suite: sh.cipher_suite,
+          transcript:
+        )
+        [recv, key_schedule.accept_confirmation]
+      end
+      # rubocop: enable Metrics/AbcSize
+      # rubocop: enable Metrics/MethodLength
 
       # rubocop: disable Metrics/AbcSize
       # rubocop: disable Metrics/MethodLength
