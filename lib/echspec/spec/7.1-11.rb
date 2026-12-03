@@ -130,7 +130,6 @@ module EchSpec
         end
       end
 
-      # rubocop: disable Metrics/MethodLength
       def send_ch_ech_with_tls12(socket, hostname, ech_config)
         conn = TLS13Client::Connection.new(socket, :client)
         inner_ech = TTTLS13::Message::Extension::ECHClientHello.new_inner
@@ -142,13 +141,7 @@ module EchSpec
         )
         exs[TTTLS13::Message::ExtensionType::SUPPORTED_VERSIONS] = versions
         inner = TTTLS13::Message::ClientHello.new(
-          cipher_suites: TTTLS13::CipherSuites.new(
-            [
-              TTTLS13::CipherSuite::TLS_AES_256_GCM_SHA384,
-              TTTLS13::CipherSuite::TLS_CHACHA20_POLY1305_SHA256,
-              TTTLS13::CipherSuite::TLS_AES_128_GCM_SHA256
-            ]
-          ),
+          cipher_suites: TTTLS13::CipherSuites.new(TLS13Client::DEFAULT_CH_CIPHER_SUITES),
           extensions: exs.merge(
             TTTLS13::Message::ExtensionType::ENCRYPTED_CLIENT_HELLO => inner_ech
           )
@@ -171,20 +164,13 @@ module EchSpec
 
         recv
       end
-      # rubocop: enable Metrics/MethodLength
 
       def send_ch_inner_without_ech(socket, hostname, ech_config)
         conn = TLS13Client::Connection.new(socket, :client)
         exs, = TLS13Client.gen_ch_extensions(hostname)
         # ClientHelloInner without "encrypted_client_hello"
         inner = TTTLS13::Message::ClientHello.new(
-          cipher_suites: TTTLS13::CipherSuites.new(
-            [
-              TTTLS13::CipherSuite::TLS_AES_256_GCM_SHA384,
-              TTTLS13::CipherSuite::TLS_CHACHA20_POLY1305_SHA256,
-              TTTLS13::CipherSuite::TLS_AES_128_GCM_SHA256
-            ]
-          ),
+          cipher_suites: TTTLS13::CipherSuites.new(TLS13Client::DEFAULT_CH_CIPHER_SUITES),
           extensions: exs
         )
 
@@ -212,13 +198,7 @@ module EchSpec
         outer_ech = TTTLS13::Ech.new_grease_ech
         exs, = TLS13Client.gen_ch_extensions(hostname)
         inner = TTTLS13::Message::ClientHello.new(
-          cipher_suites: TTTLS13::CipherSuites.new(
-            [
-              TTTLS13::CipherSuite::TLS_AES_256_GCM_SHA384,
-              TTTLS13::CipherSuite::TLS_CHACHA20_POLY1305_SHA256,
-              TTTLS13::CipherSuite::TLS_AES_128_GCM_SHA256
-            ]
-          ),
+          cipher_suites: TTTLS13::CipherSuites.new(TLS13Client::DEFAULT_CH_CIPHER_SUITES),
           extensions: exs.merge(
             TTTLS13::Message::ExtensionType::ENCRYPTED_CLIENT_HELLO => outer_ech
           )
@@ -247,13 +227,7 @@ module EchSpec
         inner_ech = MalformedInnerEch.new(TTTLS13::Ech.new_grease_ech)
         exs, = TLS13Client.gen_ch_extensions(hostname)
         inner = TTTLS13::Message::ClientHello.new(
-          cipher_suites: TTTLS13::CipherSuites.new(
-            [
-              TTTLS13::CipherSuite::TLS_AES_256_GCM_SHA384,
-              TTTLS13::CipherSuite::TLS_CHACHA20_POLY1305_SHA256,
-              TTTLS13::CipherSuite::TLS_AES_128_GCM_SHA256
-            ]
-          ),
+          cipher_suites: TTTLS13::CipherSuites.new(TLS13Client::DEFAULT_CH_CIPHER_SUITES),
           extensions: exs.merge(
             TTTLS13::Message::ExtensionType::ENCRYPTED_CLIENT_HELLO => inner_ech
           )

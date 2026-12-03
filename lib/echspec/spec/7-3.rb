@@ -77,13 +77,7 @@ module EchSpec
         inner_ech = IllegalEchClientHello.new_inner
         exs, = TLS13Client.gen_ch_extensions(hostname)
         inner = TTTLS13::Message::ClientHello.new(
-          cipher_suites: TTTLS13::CipherSuites.new(
-            [
-              TTTLS13::CipherSuite::TLS_AES_256_GCM_SHA384,
-              TTTLS13::CipherSuite::TLS_CHACHA20_POLY1305_SHA256,
-              TTTLS13::CipherSuite::TLS_AES_128_GCM_SHA256
-            ]
-          ),
+          cipher_suites: TTTLS13::CipherSuites.new(TLS13Client::DEFAULT_CH_CIPHER_SUITES),
           extensions: exs.merge(
             TTTLS13::Message::ExtensionType::ENCRYPTED_CLIENT_HELLO => inner_ech
           )
@@ -119,13 +113,7 @@ module EchSpec
         inner_ech = TTTLS13::Message::Extension::ECHClientHello.new_inner
         exs, = TLS13Client.gen_ch_extensions(hostname)
         inner = TTTLS13::Message::ClientHello.new(
-          cipher_suites: TTTLS13::CipherSuites.new(
-            [
-              TTTLS13::CipherSuite::TLS_AES_256_GCM_SHA384,
-              TTTLS13::CipherSuite::TLS_CHACHA20_POLY1305_SHA256,
-              TTTLS13::CipherSuite::TLS_AES_128_GCM_SHA256
-            ]
-          ),
+          cipher_suites: TTTLS13::CipherSuites.new(TLS13Client::DEFAULT_CH_CIPHER_SUITES),
           extensions: exs.merge(
             TTTLS13::Message::ExtensionType::ENCRYPTED_CLIENT_HELLO => inner_ech
           )
