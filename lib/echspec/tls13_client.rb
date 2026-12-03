@@ -93,13 +93,14 @@ module EchSpec
       # @param hrr [TTTLS13::Message::ServerHello]
       #
       # @return [TTTLS13::Message::Extensions]
+      # @return [Hash of NamedGroup => OpenSSL::PKey::EC.$Object or nil]
       def gen_newch_extensions(ch1, hrr)
         exs = TTTLS13::Message::Extensions.new
         # key_share
         if hrr.extensions.include?(TTTLS13::Message::ExtensionType::KEY_SHARE)
           group = hrr.extensions[TTTLS13::Message::ExtensionType::KEY_SHARE]
                      .key_share_entry.first.group
-          key_share, = TTTLS13::Message::Extension::KeyShare.gen_ch_key_share([group])
+          key_share, shared_secret = TTTLS13::Message::Extension::KeyShare.gen_ch_key_share([group])
           exs << key_share
         end
 
@@ -107,7 +108,7 @@ module EchSpec
         exs << hrr.extensions[TTTLS13::Message::ExtensionType::COOKIE] \
           if hrr.extensions.include?(TTTLS13::Message::ExtensionType::COOKIE)
 
-        ch1.extensions.merge(exs)
+        [ch1.extensions.merge(exs), shared_secret]
       end
 
       # @param socket [TCPSocket]

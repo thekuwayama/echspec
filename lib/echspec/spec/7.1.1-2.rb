@@ -135,7 +135,7 @@ module EchSpec
       def send_2nd_ch_missing_ech(socket, hostname, ech_config)
         conn, _inner1, ch1, hrr, = TLS13Client.recv_hrr(socket, hostname, ech_config, @stack)
         # send 2nd ClientHello without ech
-        new_exs = TLS13Client.gen_newch_extensions(ch1, hrr)
+        new_exs, = TLS13Client.gen_newch_extensions(ch1, hrr)
         new_exs.delete(TTTLS13::Message::ExtensionType::ENCRYPTED_CLIENT_HELLO)
         ch = TTTLS13::Message::ClientHello.new(
           legacy_version: ch1.legacy_version,
@@ -160,7 +160,7 @@ module EchSpec
       def send_2nd_ch_unchanged_ech(socket, hostname, ech_config)
         conn, inner1, ch1, hrr, = TLS13Client.recv_hrr(socket, hostname, ech_config, @stack)
         # send 2nd ClientHello with unchanged ech
-        new_exs = TLS13Client.gen_newch_extensions(ch1, hrr)
+        new_exs, = TLS13Client.gen_newch_extensions(ch1, hrr)
         new_exs[TTTLS13::Message::ExtensionType::ENCRYPTED_CLIENT_HELLO] =
           ch1.extensions[TTTLS13::Message::ExtensionType::ENCRYPTED_CLIENT_HELLO]
         ch = TTTLS13::Message::ClientHello.new(
@@ -188,7 +188,7 @@ module EchSpec
         conn, inner1, ch1, hrr, = TLS13Client.recv_hrr(socket, hostname, ech_config, @stack)
         # send 2nd ClientHello with changed config_id
         ech1 = ch1.extensions[TTTLS13::Message::ExtensionType::ENCRYPTED_CLIENT_HELLO]
-        new_exs = TLS13Client.gen_newch_extensions(ch1, hrr)
+        new_exs, = TLS13Client.gen_newch_extensions(ch1, hrr)
         new_exs[TTTLS13::Message::ExtensionType::ENCRYPTED_CLIENT_HELLO] =
           TTTLS13::Message::Extension::ECHClientHello.new_outer(
             cipher_suite: ech1.cipher_suite,
@@ -223,7 +223,7 @@ module EchSpec
         # send 2nd ClientHello with changed cipher_suite
         ech1 = ch1.extensions[TTTLS13::Message::ExtensionType::ENCRYPTED_CLIENT_HELLO]
         aead_id = ech1.cipher_suite.aead_id.uint16 == HPKE::AES_128_GCM ? HPKE::AES_256_GCM : HPKE::AES_128_GCM
-        new_exs = TLS13Client.gen_newch_extensions(ch1, hrr)
+        new_exs, = TLS13Client.gen_newch_extensions(ch1, hrr)
         new_exs[TTTLS13::Message::ExtensionType::ENCRYPTED_CLIENT_HELLO] =
           TTTLS13::Message::Extension::ECHClientHello.new_outer(
             cipher_suite: ECHConfig::ECHConfigContents::HpkeKeyConfig::HpkeSymmetricCipherSuite.new(

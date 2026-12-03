@@ -155,13 +155,14 @@ module EchSpec
         # send 2nd ClientHello; ClientHelloInner2 is based on ClientHelloInner1,
         # and its "encrypted_client_hello" extension of type inner is left
         # unmodified.
+        new_exs, = TLS13Client.gen_newch_extensions(inner1, hrr)
         inner2 = TTTLS13::Message::ClientHello.new(
           legacy_version: inner1.legacy_version,
           random: inner1.random,
           legacy_session_id: inner1.legacy_session_id,
           cipher_suites: inner1.cipher_suites,
           legacy_compression_methods: inner1.legacy_compression_methods,
-          extensions: TLS13Client.gen_newch_extensions(inner1, hrr)
+          extensions: new_exs
         )
         ch, inner2 = TTTLS13::Ech.offer_new_ech(inner2, ech_state)
         conn.send_record(
