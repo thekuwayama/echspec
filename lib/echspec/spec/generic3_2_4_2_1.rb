@@ -3,9 +3,12 @@ module EchSpec
     class Generic3_2_4_2_1 < WithSocket
       # The server takes one of the following actions:
       #
-      # * If it successfully decrypts the extension, it forwards the
-      #   ClientHelloInner to the backend server, which completes the
-      #   handshake. This is referred to as accepting ECH.
+      # 1. If it does not support ECH or cannot decrypt the extension, it
+      #    completes the handshake with ClientHelloOuter. This is referred
+      #    to as rejecting ECH.
+      # 2. If it successfully decrypts the extension, it forwards the
+      #    ClientHelloInner to the backend server, which completes the
+      #    handshake. This is referred to as accepting ECH.
       #
       # https://datatracker.ietf.org/doc/html/rfc9849#section-3.2-4.2.1
 
@@ -91,7 +94,6 @@ module EchSpec
           if recv.is_a?(TTTLS13::Message::ServerHello) && recv.hrr?
         return [transcript, nil] unless recv.is_a?(TTTLS13::Message::ServerHello)
 
-        # derive the handshake keys from ClientHelloInner
         sh = recv
         transcript[TTTLS13::SH] = [sh, sh.serialize]
         kse = sh.extensions[TTTLS13::Message::ExtensionType::KEY_SHARE]
@@ -102,8 +104,6 @@ module EchSpec
           cipher_suite: sh.cipher_suite,
           transcript:
         )
-        # the handshake keys are derived from ClientHelloOuter, if the server
-        # rejected ECH.
         return [transcript, key_schedule] \
           unless sh.random[-8..] == key_schedule.accept_confirmation
 
