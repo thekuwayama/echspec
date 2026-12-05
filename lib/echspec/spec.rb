@@ -119,9 +119,9 @@ module EchSpec
         puts 'TLS Encrypted Client Hello Server'
         ech_config, must9_rdu = try_get_ech_config(fpath, hostname, force_compliant)
 
-        rdus = do_run(port, hostname, ech_config, generic_groups) +
+        rdus = do_run(port, hostname, ech_config, generics) +
                [must9_rdu].compact +
-               do_run(port, hostname, ech_config, must_groups)
+               do_run(port, hostname, ech_config, musts)
         print_results(rdus, verbose)
       end
 
@@ -131,8 +131,8 @@ module EchSpec
       # @param sections [Array<String>]
       # @param verbose [Boolean]
       def run_only(fpath, port, hostname, sections, verbose)
-        generic_targets = generic_groups.filter { |g| sections.include?(g.section) }
-        must_targets = must_groups.filter { |g| sections.include?(g.section) }
+        generic_targets = generics.filter { |g| sections.include?(g.section) }
+        must_targets = musts.filter { |g| sections.include?(g.section) }
         force_compliant = sections.include?(Must9.section)
 
         TTTLS13::Logging.logger.level = Logger::WARN
@@ -201,14 +201,14 @@ module EchSpec
       end
 
       def spec_groups
-        generic_groups + must_groups
+        generics + musts
       end
 
-      def generic_groups
+      def generics
         []
       end
 
-      def must_groups
+      def musts
         # https://datatracker.ietf.org/doc/html/rfc9849#section-5
         groups = [Must5_11, Must5_1_9, Must5_1_10]
 
