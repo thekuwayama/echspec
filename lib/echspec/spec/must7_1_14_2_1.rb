@@ -1,6 +1,6 @@
 module EchSpec
   module Spec
-    class Spec7_1_14_2_1 < WithSocket
+    class Must7_1_14_2_1 < WithSocket
       # Otherwise, if all candidate ECHConfig values fail to decrypt the
       # extension, the client-facing server MUST ignore the extension and
       # proceed with the connection using ClientHelloOuter with the following
@@ -34,7 +34,7 @@ module EchSpec
       #
       # @return [EchSpec::Ok | Err]
       def self.validate_ee_retry_configs(hostname, port, _)
-        Spec7_1_14_2_1.new.do_validate_ee_retry_configs(hostname, port)
+        Must7_1_14_2_1.new.do_validate_ee_retry_configs(hostname, port)
       end
 
       # @param hostname [String]

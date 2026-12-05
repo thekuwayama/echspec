@@ -1,6 +1,6 @@
 module EchSpec
   module Spec
-    class Spec5_1_9 < WithSocket
+    class Must5_1_9 < WithSocket
       # The client-facing server computes ClientHelloInner by reversing this
       # process. First, it parses EncodedClientHelloInner, interpreting all
       # bytes after client_hello as padding. If any padding byte is non-zero,
@@ -28,7 +28,7 @@ module EchSpec
       #
       # @return [EchSpec::Ok | Err]
       def self.validate_nonzero_padding_encoded_ch_inner(hostname, port, ech_config)
-        Spec5_1_9.new.do_validate_nonzero_padding_encoded_ch_inner(hostname, port, ech_config)
+        Must5_1_9.new.do_validate_nonzero_padding_encoded_ch_inner(hostname, port, ech_config)
       end
 
       # @param hostname [String]

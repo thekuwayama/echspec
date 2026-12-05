@@ -1,6 +1,6 @@
 module EchSpec
   module Spec
-    class Spec7_3 < WithSocket
+    class Must7_3 < WithSocket
       # If ECHClientHello.type is not a valid ECHClientHelloType, then the
       # server MUST abort with an "illegal_parameter" alert.
       #
@@ -29,7 +29,7 @@ module EchSpec
       #
       # @return [EchSpec::Ok | Err]
       def self.validate_illegal_inner_ech_type(hostname, port, ech_config)
-        Spec7_3.new.do_validate_illegal_ech_type(
+        Must7_3.new.do_validate_illegal_ech_type(
           hostname,
           port,
           ech_config,
@@ -43,7 +43,7 @@ module EchSpec
       #
       # @return [EchSpec::Ok | Err]
       def self.validate_illegal_outer_ech_type(hostname, port, ech_config)
-        Spec7_3.new.do_validate_illegal_ech_type(
+        Must7_3.new.do_validate_illegal_ech_type(
           hostname,
           port,
           ech_config,

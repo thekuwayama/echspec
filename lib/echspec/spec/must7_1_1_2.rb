@@ -1,6 +1,6 @@
 module EchSpec
   module Spec
-    class Spec7_1_1_2 < WithSocket
+    class Must7_1_1_2 < WithSocket
       # If the client-facing server accepted ECH, it checks that the second
       # ClientHelloOuter also contains the "encrypted_client_hello"
       # extension. If not, it MUST abort the handshake with a
@@ -42,7 +42,7 @@ module EchSpec
       #
       # @return [EchSpec::Ok | Err]
       def self.validate_2nd_ch_missing_ech(hostname, port, ech_config)
-        Spec7_1_1_2.new.do_validate_2nd_ch_missing_ech(hostname, port, ech_config)
+        Must7_1_1_2.new.do_validate_2nd_ch_missing_ech(hostname, port, ech_config)
       end
 
       # @param hostname [String]
@@ -66,7 +66,7 @@ module EchSpec
       #
       # @return [EchSpec::Ok | Err]
       def self.validate_2nd_ch_unchanged_ech(hostname, port, ech_config)
-        Spec7_1_1_2.new.do_validate_2nd_ch_unchanged_ech(hostname, port, ech_config)
+        Must7_1_1_2.new.do_validate_2nd_ch_unchanged_ech(hostname, port, ech_config)
       end
 
       # @param hostname [String]
@@ -90,7 +90,7 @@ module EchSpec
       #
       # @return [EchSpec::Ok | Err]
       def self.validate_2nd_ch_changed_config_id(hostname, port, ech_config)
-        Spec7_1_1_2.new.do_validate_2nd_ch_changed_config_id(hostname, port, ech_config)
+        Must7_1_1_2.new.do_validate_2nd_ch_changed_config_id(hostname, port, ech_config)
       end
 
       # @param hostname [String]
@@ -114,7 +114,7 @@ module EchSpec
       #
       # @return [EchSpec::Ok | Err]
       def self.validate_2nd_ch_changed_cipher_suite(hostname, port, ech_config)
-        Spec7_1_1_2.new.do_validate_2nd_ch_changed_cipher_suite(hostname, port, ech_config)
+        Must7_1_1_2.new.do_validate_2nd_ch_changed_cipher_suite(hostname, port, ech_config)
       end
 
       # @param hostname [String]

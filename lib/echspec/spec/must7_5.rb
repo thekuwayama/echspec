@@ -1,6 +1,6 @@
 module EchSpec
   module Spec
-    class Spec7_5 < WithSocket
+    class Must7_5 < WithSocket
       # In shared mode, a server plays both roles, first decrypting the
       # ClientHelloOuter and then using the contents of the
       # ClientHelloInner. A shared mode server which receives a ClientHello
@@ -29,7 +29,7 @@ module EchSpec
       #
       # @return [EchSpec::Ok | Err]
       def self.validate_ch_with_inner_ech_type(hostname, port, _)
-        Spec7_5.new.do_validate_ch_with_inner_ech_type(hostname, port)
+        Must7_5.new.do_validate_ch_with_inner_ech_type(hostname, port)
       end
 
       # @param hostname [String]
