@@ -129,7 +129,7 @@ module EchSpec
       # @param verbose [Boolean]
       def run_only(fpath, port, hostname, sections, verbose)
         targets = spec_groups.filter { |g| sections.include?(g.section) }
-        force_compliant = sections.include?(Spec9.section)
+        force_compliant = sections.include?(Must9.section)
 
         TTTLS13::Logging.logger.level = Logger::WARN
         puts 'TLS Encrypted Client Hello Server'
@@ -178,9 +178,9 @@ module EchSpec
       # @return [ECHConfig]
       def try_get_ech_config(fpath, hostname, force_compliant)
         # https://datatracker.ietf.org/doc/html/rfc9849#section-9
-        result = Spec9.try_get_ech_config(fpath, hostname, force_compliant)
-        desc = desc(Spec9.description, Spec9.section)
-        url = url(Spec9.section)
+        result = Must9.try_get_ech_config(fpath, hostname, force_compliant)
+        desc = desc(Must9.description, Must9.section)
+        url = url(Must9.section)
 
         case result
         in Ok(ech_config) if force_compliant
@@ -196,16 +196,16 @@ module EchSpec
 
       def spec_groups
         # https://datatracker.ietf.org/doc/html/rfc9849#section-5
-        groups = [Spec5_11, Spec5_1_9, Spec5_1_10]
+        groups = [Must5_11, Must5_1_9, Must5_1_10]
 
         # https://datatracker.ietf.org/doc/html/rfc9849#section-7
-        groups += [Spec7_3, Spec7_5, Spec7_1_11, Spec7_1_13, Spec7_1_14_2_1, Spec7_1_1_2, Spec7_1_1_5, Spec7_1_1_7, Spec7_2_1]
+        groups += [Must7_3, Must7_5, Must7_1_11, Must7_1_13, Must7_1_14_2_1, Must7_1_1_2, Must7_1_1_5, Must7_1_1_7, Must7_2_1]
 
         groups.map(&:spec_group)
       end
 
       def sections
-        (spec_groups + [Spec9]).map(&:section)
+        (spec_groups + [Must9]).map(&:section)
       end
     end
   end

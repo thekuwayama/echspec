@@ -1,6 +1,6 @@
 require_relative 'spec_helper'
 
-RSpec.describe EchSpec::Spec::Spec7_1_14_2_1 do
+RSpec.describe EchSpec::Spec::Must7_1_14_2_1 do
   context 'validate_ee_ech' do
     def ee(extensions)
       TTTLS13::Message::EncryptedExtensions.new(
@@ -33,23 +33,23 @@ RSpec.describe EchSpec::Spec::Spec7_1_14_2_1 do
     end
 
     it 'returns Ok, if EncryptedExtensions includes "encrypted_client_hello" with "retry_configs"' do
-      expect(EchSpec::Spec::Spec7_1_14_2_1.new.validate_ee_ech(ee_with_retry_configs)).to be_a EchSpec::Ok
+      expect(EchSpec::Spec::Must7_1_14_2_1.new.validate_ee_ech(ee_with_retry_configs)).to be_a EchSpec::Ok
     end
 
     it 'returns Err, if "retry_configs" is empty' do
-      result = EchSpec::Spec::Spec7_1_14_2_1.new.validate_ee_ech(ee_with_empty_retry_configs)
+      result = EchSpec::Spec::Must7_1_14_2_1.new.validate_ee_ech(ee_with_empty_retry_configs)
       expect(result).to be_a EchSpec::Err
       expect(result.details).to eq 'EncryptedExtensions "encrypted_client_hello" extension did not have "retry_configs"'
     end
 
     it 'returns Err, if EncryptedExtensions includes undecodable "encrypted_client_hello"' do
-      result = EchSpec::Spec::Spec7_1_14_2_1.new.validate_ee_ech(ee_with_undecodable_ech)
+      result = EchSpec::Spec::Must7_1_14_2_1.new.validate_ee_ech(ee_with_undecodable_ech)
       expect(result).to be_a EchSpec::Err
       expect(result.details).to eq 'EncryptedExtensions "encrypted_client_hello" extension could not be decoded'
     end
 
     it 'returns Err, if EncryptedExtensions does not include "encrypted_client_hello"' do
-      result = EchSpec::Spec::Spec7_1_14_2_1.new.validate_ee_ech(ee_without_ech)
+      result = EchSpec::Spec::Must7_1_14_2_1.new.validate_ee_ech(ee_without_ech)
       expect(result).to be_a EchSpec::Err
       expect(result.details).to eq 'EncryptedExtensions did not include "encrypted_client_hello" extension'
     end

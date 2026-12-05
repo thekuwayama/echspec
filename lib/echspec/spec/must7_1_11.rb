@@ -1,6 +1,6 @@
 module EchSpec
   module Spec
-    class Spec7_1_11 < WithSocket
+    class Must7_1_11 < WithSocket
       # Upon determining the ClientHelloInner, the client-facing server
       # checks that the message includes a well-formed
       # "encrypted_client_hello" extension of type inner and that it does not
@@ -40,7 +40,7 @@ module EchSpec
       #
       # @return [EchSpec::Ok | Err]
       def self.validate_ech_with_tls12(hostname, port, ech_config)
-        Spec7_1_11.new.do_validate_ech_with_tls12(hostname, port, ech_config)
+        Must7_1_11.new.do_validate_ech_with_tls12(hostname, port, ech_config)
       end
 
       # @param hostname [String]
@@ -64,7 +64,7 @@ module EchSpec
       #
       # @return [EchSpec::Ok | Err]
       def self.validate_ch_inner_without_ech(hostname, port, ech_config)
-        Spec7_1_11.new.do_validate_ch_inner_without_ech(hostname, port, ech_config)
+        Must7_1_11.new.do_validate_ch_inner_without_ech(hostname, port, ech_config)
       end
 
       # @param hostname [String]
@@ -88,7 +88,7 @@ module EchSpec
       #
       # @return [EchSpec::Ok | Err]
       def self.validate_ch_inner_with_outer_ech(hostname, port, ech_config)
-        Spec7_1_11.new.do_validate_ch_inner_with_outer_ech(hostname, port, ech_config)
+        Must7_1_11.new.do_validate_ch_inner_with_outer_ech(hostname, port, ech_config)
       end
 
       # @param hostname [String]
@@ -112,7 +112,7 @@ module EchSpec
       #
       # @return [EchSpec::Ok | Err]
       def self.validate_ch_inner_with_malformed_ech(hostname, port, ech_config)
-        Spec7_1_11.new.do_validate_ch_inner_with_malformed_ech(hostname, port, ech_config)
+        Must7_1_11.new.do_validate_ch_inner_with_malformed_ech(hostname, port, ech_config)
       end
 
       # @param hostname [String]

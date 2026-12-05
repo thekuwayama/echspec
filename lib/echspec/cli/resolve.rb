@@ -6,11 +6,11 @@ module EchSpec
         fpath, well_known, hostname = parse_options(argv)
 
         result = if !fpath.nil?
-                   Spec::Spec9.parse_pem(File.read(fpath))
+                   Spec::Must9.parse_pem(File.read(fpath))
                  elsif well_known
-                   Spec::Spec9.well_known_origin_svcb(hostname)
+                   Spec::Must9.well_known_origin_svcb(hostname)
                  else
-                   Spec::Spec9.resolve_ech_configs(hostname)
+                   Spec::Must9.resolve_ech_configs(hostname)
                  end
 
         case result

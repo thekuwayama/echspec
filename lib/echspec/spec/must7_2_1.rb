@@ -1,6 +1,6 @@
 module EchSpec
   module Spec
-    class Spec7_2_1 < WithSocket
+    class Must7_2_1 < WithSocket
       # Upon receipt of an "encrypted_client_hello" extension of type inner
       # in a ClientHello, if the backend server negotiates TLS 1.3 or higher,
       # then it MUST confirm ECH acceptance to the client by computing its
@@ -31,7 +31,7 @@ module EchSpec
       #
       # @return [EchSpec::Ok | Err]
       def self.validate_sh_confirmation(hostname, port, ech_config)
-        Spec7_2_1.new.do_validate_sh_confirmation(hostname, port, ech_config)
+        Must7_2_1.new.do_validate_sh_confirmation(hostname, port, ech_config)
       end
 
       # @param hostname [String]
@@ -55,7 +55,7 @@ module EchSpec
       #
       # @return [EchSpec::Ok | Err]
       def self.validate_sh_confirmation_after_hrr(hostname, port, ech_config)
-        Spec7_2_1.new.do_validate_sh_confirmation_after_hrr(hostname, port, ech_config)
+        Must7_2_1.new.do_validate_sh_confirmation_after_hrr(hostname, port, ech_config)
       end
 
       # @param hostname [String]

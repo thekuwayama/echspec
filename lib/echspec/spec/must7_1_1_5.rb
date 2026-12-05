@@ -1,6 +1,6 @@
 module EchSpec
   module Spec
-    class Spec7_1_1_5 < WithSocket
+    class Must7_1_1_5 < WithSocket
       # ClientHelloOuterAAD is computed as described in Section 5.2, but
       # using the second ClientHelloOuter. If decryption fails, the client-
       # facing server MUST abort the handshake with a "decrypt_error" alert.
@@ -29,7 +29,7 @@ module EchSpec
       #
       # @return [EchSpec::Ok | Err]
       def self.validate_undecryptable_2nd_ch_outer(hostname, port, ech_config)
-        Spec7_1_1_5.new.do_validate_undecryptable_2nd_ch_outer(hostname, port, ech_config)
+        Must7_1_1_5.new.do_validate_undecryptable_2nd_ch_outer(hostname, port, ech_config)
       end
 
       # @param hostname [String]

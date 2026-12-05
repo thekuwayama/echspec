@@ -1,6 +1,6 @@
 module EchSpec
   module Spec
-    class Spec7_1_1_7 < WithSocket
+    class Must7_1_1_7 < WithSocket
       # If the client-facing server rejected ECH, or if the first ClientHello
       # did not include an "encrypted_client_hello" extension, the client-
       # facing server proceeds with the connection as usual. The server does
@@ -32,7 +32,7 @@ module EchSpec
       #
       # @return [EchSpec::Ok | Err]
       def self.validate_ee_retry_configs_after_hrr(hostname, port, _)
-        Spec7_1_1_7.new.do_validate_ee_retry_configs_after_hrr(hostname, port)
+        Must7_1_1_7.new.do_validate_ee_retry_configs_after_hrr(hostname, port)
       end
 
       # @param hostname [String]
