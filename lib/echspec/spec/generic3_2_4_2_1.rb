@@ -20,6 +20,10 @@ module EchSpec
             SpecCase.new(
               'accepts ECH and completes the handshake using ClientHelloInner.',
               method(:validate_complete_handshake)
+            ),
+            SpecCase.new(
+              'accepts ECH and completes the handshake using ClientHelloInner, if it sent HelloRetryRequest.',
+              method(:validate_complete_handshake_after_hrr)
             )
           ]
         )
@@ -42,6 +46,27 @@ module EchSpec
       def do_validate_complete_handshake(hostname, port, ech_config)
         with_socket(hostname, port) do |socket|
           transcript, key_schedule = send_ch(socket, hostname, ech_config)
+          validate_handshake(transcript, key_schedule)
+        end
+      end
+
+      # @param hostname [String]
+      # @param port [Integer]
+      # @param ech_config [ECHConfig]
+      #
+      # @return [EchSpec::Ok | Err]
+      def self.validate_complete_handshake_after_hrr(hostname, port, ech_config)
+        Generic3_2_4_2_1.new.do_validate_complete_handshake_after_hrr(hostname, port, ech_config)
+      end
+
+      # @param hostname [String]
+      # @param port [Integer]
+      # @param ech_config [ECHConfig]
+      #
+      # @return [EchSpec::Ok | Err]
+      def do_validate_complete_handshake_after_hrr(hostname, port, ech_config)
+        with_socket(hostname, port) do |socket|
+          transcript, key_schedule = send_2nd_ch_after_hrr(socket, hostname, ech_config)
           validate_handshake(transcript, key_schedule)
         end
       end
@@ -93,6 +118,67 @@ module EchSpec
         raise Error::BeforeTargetSituationError, 'not received ServerHello' \
           if recv.is_a?(TTTLS13::Message::ServerHello) && recv.hrr?
         return [transcript, nil] unless recv.is_a?(TTTLS13::Message::ServerHello)
+
+        sh = recv
+        transcript[TTTLS13::SH] = [sh, sh.serialize]
+        kse = sh.extensions[TTTLS13::Message::ExtensionType::KEY_SHARE]
+                .key_share_entry.first
+        key_schedule = TTTLS13::KeySchedule.new(
+          psk: nil,
+          shared_secret: shared_secret.build(kse.group, kse.key_exchange),
+          cipher_suite: sh.cipher_suite,
+          transcript:
+        )
+        return [transcript, key_schedule] \
+          unless sh.random[-8..] == key_schedule.accept_confirmation
+
+        [TLS13Client.recv_server_handshake_messages(conn, transcript, key_schedule, @stack), key_schedule]
+      end
+      # rubocop: enable Metrics/AbcSize
+      # rubocop: enable Metrics/MethodLength
+
+      # rubocop: disable Metrics/AbcSize
+      # rubocop: disable Metrics/MethodLength
+      def send_2nd_ch_after_hrr(socket, hostname, ech_config)
+        conn, inner1, _ch1, hrr, ech_state = TLS13Client.recv_hrr(socket, hostname, ech_config, @stack)
+        transcript = TTTLS13::Transcript.new
+        transcript[TTTLS13::CH1] = [inner1, inner1.serialize]
+        transcript[TTTLS13::HRR] = [hrr, hrr.serialize]
+        # shared_secret is not used to compute hrr_accept_confirmation
+        key_schedule = TTTLS13::KeySchedule.new(
+          shared_secret: nil,
+          cipher_suite: hrr.cipher_suite,
+          transcript:
+        )
+        ex = hrr.extensions[TTTLS13::Message::ExtensionType::ENCRYPTED_CLIENT_HELLO]
+        raise Error::BeforeTargetSituationError, 'HelloRetryRequest did not confirm ECH acceptance' \
+          if ex.nil? || ex.confirmation != key_schedule.hrr_accept_confirmation
+
+        # ClientHelloInner2 is based on ClientHelloInner1, and its
+        # "encrypted_client_hello" extension of type inner is left unmodified.
+        new_exs, shared_secret = TLS13Client.gen_newch_extensions(inner1, hrr)
+        inner2 = TTTLS13::Message::ClientHello.new(
+          legacy_version: inner1.legacy_version,
+          random: inner1.random,
+          legacy_session_id: inner1.legacy_session_id,
+          cipher_suites: inner1.cipher_suites,
+          legacy_compression_methods: inner1.legacy_compression_methods,
+          extensions: new_exs
+        )
+        ch, inner2 = TTTLS13::Ech.offer_new_ech(inner2, ech_state)
+        conn.send_record(
+          TTTLS13::Message::Record.new(
+            type: TTTLS13::Message::ContentType::HANDSHAKE,
+            messages: [ch],
+            cipher: TTTLS13::Cryptograph::Passer.new
+          )
+        )
+        @stack << inner2
+        @stack << ch
+
+        transcript[TTTLS13::CH] = [inner2, inner2.serialize]
+        recv = conn.recv_message_skipping_ccs(TTTLS13::Cryptograph::Passer.new, @stack)
+        return [transcript, nil] unless recv.is_a?(TTTLS13::Message::ServerHello) && !recv.hrr?
 
         sh = recv
         transcript[TTTLS13::SH] = [sh, sh.serialize]
