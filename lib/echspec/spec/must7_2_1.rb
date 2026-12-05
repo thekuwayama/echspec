@@ -146,9 +146,8 @@ module EchSpec
         raise Error::BeforeTargetSituationError, 'HelloRetryRequest did not confirm ECH acceptance' \
           if ex.nil? || ex.confirmation != key_schedule.hrr_accept_confirmation
 
-        # send 2nd ClientHello; ClientHelloInner2 is based on ClientHelloInner1,
-        # and its "encrypted_client_hello" extension of type inner is left
-        # unmodified.
+        # ClientHelloInner2 is based on ClientHelloInner1, and its
+        # "encrypted_client_hello" extension of type inner is left unmodified.
         new_exs, = TLS13Client.gen_newch_extensions(inner1, hrr)
         inner2 = TTTLS13::Message::ClientHello.new(
           legacy_version: inner1.legacy_version,
