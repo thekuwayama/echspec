@@ -238,6 +238,41 @@ module EchSpec
 
         [conn, inner, ch, recv, ech_state]
       end
+
+      # @param conn [EchSpec::TLS13Client::Connection]
+      # @param transcript [TTTLS13::Transcript] including ClientHello and ServerHello
+      # @param key_schedule [TTTLS13::KeySchedule]
+      # @param stack [EchSpec::Log::MessageStack]
+      #
+      # @return [TTTLS13::Transcript]
+      def recv_server_handshake_messages(conn, transcript, key_schedule, stack)
+        sh, = transcript[TTTLS13::SH]
+        hs_rcipher = TTTLS13::Endpoint.gen_cipher(
+          sh.cipher_suite,
+          key_schedule.server_handshake_write_key,
+          key_schedule.server_handshake_write_iv
+        )
+        recv = conn.recv_message_skipping_ccs(hs_rcipher, stack)
+        return transcript unless recv.is_a?(TTTLS13::Message::EncryptedExtensions)
+
+        transcript[TTTLS13::EE] = [recv, recv.serialize]
+        recv, = conn.recv_message(hs_rcipher)
+        stack << recv
+        return transcript unless recv.is_a?(TTTLS13::Message::Certificate)
+
+        transcript[TTTLS13::CT] = [recv, recv.serialize]
+        recv, = conn.recv_message(hs_rcipher)
+        stack << recv
+        return transcript unless recv.is_a?(TTTLS13::Message::CertificateVerify)
+
+        transcript[TTTLS13::CV] = [recv, recv.serialize]
+        recv, = conn.recv_message(hs_rcipher)
+        stack << recv
+        return transcript unless recv.is_a?(TTTLS13::Message::Finished)
+
+        transcript[TTTLS13::SF] = [recv, recv.serialize]
+        transcript
+      end
     end
   end
   # rubocop: enable Metrics/ModuleLength
