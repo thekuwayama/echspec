@@ -14,7 +14,7 @@ module EchSpec
           '7.1-13',
           [
             SpecCase.new(
-              'MUST ignore the extension and proceed with the connection using ClientHelloOuter, if it fails to decrypt the "encrypted_client_hello" extension.',
+              'MUST ignore the extension and proceed with the connection using ClientHelloOuter, if it receives a GREASE "encrypted_client_hello" extension.',
               method(:validate_proceed_with_ch_outer)
             )
           ]
