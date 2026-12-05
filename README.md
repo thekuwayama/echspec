@@ -55,6 +55,7 @@ Example output:
 ```sh-session
 $ echspec run research.cloudflare.com
 TLS Encrypted Client Hello Server
+        ✔ accepts ECH and completes the handshake using ClientHelloInner. [3.2-4.2.1]
         ✔ MUST implement the following HPKE cipher suite: KEM: DHKEM(X25519, HKDF-SHA256), KDF: HKDF-SHA256 and AEAD: AES-128-GCM. [9]
         ✔ MUST include an "encrypted_client_hello" extension with an 8-byte confirmation payload in HelloRetryRequest, if ClientHello offers the inner variant. [5-11]
         ✔ MUST abort with an "illegal_parameter" alert, if EncodedClientHelloInner is padded with non-zero values. [5.1-9]
