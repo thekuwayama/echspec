@@ -195,6 +195,14 @@ module EchSpec
       end
 
       def spec_groups
+        generic_groups + must_groups
+      end
+
+      def generic_groups
+        []
+      end
+
+      def must_groups
         # https://datatracker.ietf.org/doc/html/rfc9849#section-5
         groups = [Must5_11, Must5_1_9, Must5_1_10]
 
