@@ -73,7 +73,7 @@ module EchSpec
         with_socket(hostname, port) do |socket|
           transcript, key_schedule = send_ch_with_different_cipher_suites(socket, hostname, ech_config)
           sh, = transcript[TTTLS13::SH]
-          return Err.new('ServerHello.cipher_suite did not match the one offered in ClientHelloInner', message_stack) \
+          return Err.new('ServerHello.cipher_suite was not TLS_AES_128_GCM_SHA256', message_stack) \
             unless sh.cipher_suite == TTTLS13::CipherSuite::TLS_AES_128_GCM_SHA256
 
           validate_handshake(transcript, key_schedule)
