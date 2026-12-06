@@ -1,10 +1,13 @@
 module EchSpec
   module Spec
     class Generic6_1_7_4 < WithSocket
-      # It MAY copy any other field from the ClientHelloInner except
-      # ClientHelloInner.random. Instead, it MUST generate a fresh
-      # ClientHelloOuter.random using a secure random number generator. (See
-      # Section 10.12.1.)
+      # Next, it constructs a partial ClientHelloOuterAAD as it does a
+      # standard ClientHello, with the exception of the following rules:
+      #
+      # * It MAY copy any other field from the ClientHelloInner except
+      #   ClientHelloInner.random. Instead, it MUST generate a fresh
+      #   ClientHelloOuter.random using a secure random number generator. (See
+      #   Section 10.12.1.)
       #
       # https://datatracker.ietf.org/doc/html/rfc9849#section-6.1-7.4
 
