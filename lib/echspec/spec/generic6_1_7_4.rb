@@ -72,9 +72,6 @@ module EchSpec
       def do_validate_inner_cipher_suites(hostname, port, ech_config)
         with_socket(hostname, port) do |socket|
           transcript, key_schedule = send_ch_with_different_cipher_suites(socket, hostname, ech_config)
-          return Err.new('did not send expected handshake message: ServerHello', message_stack) \
-            unless transcript.include?(TTTLS13::SH)
-
           sh, = transcript[TTTLS13::SH]
           return Err.new('ServerHello.cipher_suite did not match the one offered in ClientHelloInner', message_stack) \
             unless sh.cipher_suite == TTTLS13::CipherSuite::TLS_AES_128_GCM_SHA256
@@ -184,8 +181,7 @@ module EchSpec
         recv, = conn.recv_message(TTTLS13::Cryptograph::Passer.new)
         @stack << recv
         raise Error::BeforeTargetSituationError, 'not received ServerHello' \
-          if recv.is_a?(TTTLS13::Message::ServerHello) && recv.hrr?
-        return [transcript, nil] unless recv.is_a?(TTTLS13::Message::ServerHello)
+          unless recv.is_a?(TTTLS13::Message::ServerHello) && !recv.hrr?
 
         sh = recv
         transcript[TTTLS13::SH] = [sh, sh.serialize]
