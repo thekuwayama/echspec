@@ -271,8 +271,7 @@ module EchSpec
         recv, = conn.recv_message(TTTLS13::Cryptograph::Passer.new)
         @stack << recv
         raise Error::BeforeTargetSituationError, 'not received ServerHello' \
-          if recv.is_a?(TTTLS13::Message::ServerHello) && recv.hrr?
-        return [transcript, nil] unless recv.is_a?(TTTLS13::Message::ServerHello)
+          unless recv.is_a?(TTTLS13::Message::ServerHello) && !recv.hrr?
 
         sh = recv
         transcript[TTTLS13::SH] = [sh, sh.serialize]
