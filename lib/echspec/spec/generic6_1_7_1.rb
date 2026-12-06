@@ -38,9 +38,6 @@ module EchSpec
       def do_validate_inner_supported_versions(hostname, port, ech_config)
         with_socket(hostname, port) do |socket|
           transcript, key_schedule = send_ch_with_different_supported_versions(socket, hostname, ech_config)
-          return Err.new('did not send expected handshake message: ServerHello', message_stack) \
-            unless transcript.include?(TTTLS13::SH)
-
           sh, = transcript[TTTLS13::SH]
           sv = sh.extensions[TTTLS13::Message::ExtensionType::SUPPORTED_VERSIONS]
           return Err.new('ServerHello "supported_versions" did not select TLS 1.3', message_stack) \
@@ -55,9 +52,6 @@ module EchSpec
       #
       # @return [EchSpec::Ok | Err]
       def validate_handshake(transcript, key_schedule)
-        return Err.new('did not send expected handshake message: ServerHello', message_stack) \
-          unless transcript.include?(TTTLS13::SH)
-
         sh, = transcript[TTTLS13::SH]
         return Err.new('the last 8 bytes of ServerHello.random did not match accept_confirmation', message_stack) \
           unless sh.random[-8..] == key_schedule.accept_confirmation
@@ -95,8 +89,7 @@ module EchSpec
         recv, = conn.recv_message(TTTLS13::Cryptograph::Passer.new)
         @stack << recv
         raise Error::BeforeTargetSituationError, 'not received ServerHello' \
-          if recv.is_a?(TTTLS13::Message::ServerHello) && recv.hrr?
-        return [transcript, nil] unless recv.is_a?(TTTLS13::Message::ServerHello)
+          unless recv.is_a?(TTTLS13::Message::ServerHello) && !recv.hrr?
 
         sh = recv
         transcript[TTTLS13::SH] = [sh, sh.serialize]
