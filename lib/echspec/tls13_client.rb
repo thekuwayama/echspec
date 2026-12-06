@@ -99,7 +99,7 @@ module EchSpec
       # @param hrr [TTTLS13::Message::ServerHello]
       #
       # @return [TTTLS13::Message::Extensions]
-      # @return [Hash of NamedGroup => OpenSSL::PKey::EC.$Object or nil]
+      # @return [Hash of NamedGroup => OpenSSL::PKey::EC.$Object or NilClass]
       def gen_newch_extensions(ch1, hrr)
         exs = TTTLS13::Message::Extensions.new
         # key_share
