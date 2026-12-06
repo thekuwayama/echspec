@@ -1,10 +1,10 @@
 require_relative 'spec_helper'
 
-RSpec.describe EchSpec::Spec::Spec5_1_9::NonzeroPaddingEch do
+RSpec.describe EchSpec::Spec::Must5_1_9::NonzeroPaddingEch do
   context 'padding_encoded_ch_inner' do
     def padding(len)
       s = 'a' * len
-      padded = EchSpec::Spec::Spec5_1_9::NonzeroPaddingEch.padding_encoded_ch_inner(s, 11, 11)
+      padded = EchSpec::Spec::Must5_1_9::NonzeroPaddingEch.padding_encoded_ch_inner(s, 11, 11)
       expect(padded).to start_with s
       padded[len..]
     end

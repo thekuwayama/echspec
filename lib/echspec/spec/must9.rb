@@ -1,6 +1,6 @@
 module EchSpec
   module Spec
-    class Spec9
+    class Must9
       # In the absence of an application profile standard specifying
       # otherwise, a compliant ECH application MUST implement the following
       # HPKE cipher suite:

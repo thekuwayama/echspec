@@ -1,6 +1,6 @@
 module EchSpec
   module Spec
-    class Spec5_1_10 < WithSocket
+    class Must5_1_10 < WithSocket
       # Next, it makes a copy of the client_hello field and copies the
       # legacy_session_id field from ClientHelloOuter. It then looks for an
       # "ech_outer_extensions" extension. If found, it replaces the extension
@@ -47,7 +47,7 @@ module EchSpec
       #
       # @return [EchSpec::Ok | Err]
       def self.validate_missing_referenced_extensions(hostname, port, ech_config)
-        Spec5_1_10.new.validate_invalid_ech_outer_extensions(hostname, port, ech_config, MissingReferencedExtensions)
+        Must5_1_10.new.validate_invalid_ech_outer_extensions(hostname, port, ech_config, MissingReferencedExtensions)
       end
 
       # @param hostname [String]
@@ -56,7 +56,7 @@ module EchSpec
       #
       # @return [EchSpec::Ok | Err]
       def self.validate_duplicated_outer_extensions(hostname, port, ech_config)
-        Spec5_1_10.new.validate_invalid_ech_outer_extensions(hostname, port, ech_config, DuplicatedOuterExtensions)
+        Must5_1_10.new.validate_invalid_ech_outer_extensions(hostname, port, ech_config, DuplicatedOuterExtensions)
       end
 
       # @param hostname [String]
@@ -65,7 +65,7 @@ module EchSpec
       #
       # @return [EchSpec::Ok | Err]
       def self.validate_referenced_encrypted_client_hello(hostname, port, ech_config)
-        Spec5_1_10.new.validate_invalid_ech_outer_extensions(hostname, port, ech_config, ReferencedEncryptedClientHello)
+        Must5_1_10.new.validate_invalid_ech_outer_extensions(hostname, port, ech_config, ReferencedEncryptedClientHello)
       end
 
       # @param hostname [String]
@@ -74,7 +74,7 @@ module EchSpec
       #
       # @return [EchSpec::Ok | Err]
       def self.validate_not_same_order_extensions(hostname, port, ech_config)
-        Spec5_1_10.new.validate_invalid_ech_outer_extensions(hostname, port, ech_config, NotSameOrderExtensions)
+        Must5_1_10.new.validate_invalid_ech_outer_extensions(hostname, port, ech_config, NotSameOrderExtensions)
       end
 
       # @param hostname [String]

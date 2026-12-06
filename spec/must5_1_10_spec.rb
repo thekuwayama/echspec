@@ -1,6 +1,6 @@
 require_relative 'spec_helper'
 
-RSpec.describe EchSpec::Spec::Spec5_1_10 do
+RSpec.describe EchSpec::Spec::Must5_1_10 do
   context 'remove_and_replace!' do
     def extensions(klass)
       exs, = EchSpec::TLS13Client.gen_ch_extensions('example.com')
@@ -14,19 +14,19 @@ RSpec.describe EchSpec::Spec::Spec5_1_10 do
     end
 
     let(:missing_referenced_extensions) do
-      extensions(EchSpec::Spec::Spec5_1_10::MissingReferencedExtensions)
+      extensions(EchSpec::Spec::Must5_1_10::MissingReferencedExtensions)
     end
 
     let(:duplicated_outer_extensions) do
-      extensions(EchSpec::Spec::Spec5_1_10::DuplicatedOuterExtensions)
+      extensions(EchSpec::Spec::Must5_1_10::DuplicatedOuterExtensions)
     end
 
     let(:referenced_encrypted_client_hello) do
-      extensions(EchSpec::Spec::Spec5_1_10::ReferencedEncryptedClientHello)
+      extensions(EchSpec::Spec::Must5_1_10::ReferencedEncryptedClientHello)
     end
 
     let(:not_same_order_extensions) do
-      extensions(EchSpec::Spec::Spec5_1_10::NotSameOrderExtensions)
+      extensions(EchSpec::Spec::Must5_1_10::NotSameOrderExtensions)
     end
 
     it 'references key_share, which is missing in ClientHelloOuter' do

@@ -117,9 +117,12 @@ module EchSpec
       def run(fpath, port, hostname, force_compliant, verbose)
         TTTLS13::Logging.logger.level = Logger::WARN
         puts 'TLS Encrypted Client Hello Server'
-        ech_config = try_get_ech_config(fpath, hostname, force_compliant)
+        ech_config, must9_rdu = try_get_ech_config(fpath, hostname, force_compliant)
 
-        do_run(port, hostname, ech_config, spec_groups, verbose)
+        rdus = do_run(port, hostname, ech_config, generics) +
+               [must9_rdu].compact +
+               do_run(port, hostname, ech_config, musts)
+        print_results(rdus, verbose)
       end
 
       # @param fpath [String | NilClass]
@@ -128,23 +131,28 @@ module EchSpec
       # @param sections [Array<String>]
       # @param verbose [Boolean]
       def run_only(fpath, port, hostname, sections, verbose)
-        targets = spec_groups.filter { |g| sections.include?(g.section) }
-        force_compliant = sections.include?(Spec9.section)
+        generic_targets = generics.filter { |g| sections.include?(g.section) }
+        must_targets = musts.filter { |g| sections.include?(g.section) }
+        force_compliant = sections.include?(Must9.section)
 
         TTTLS13::Logging.logger.level = Logger::WARN
         puts 'TLS Encrypted Client Hello Server'
-        ech_config = try_get_ech_config(fpath, hostname, force_compliant)
+        ech_config, must9_rdu = try_get_ech_config(fpath, hostname, force_compliant)
 
-        do_run(port, hostname, ech_config, targets, verbose)
+        rdus = do_run(port, hostname, ech_config, generic_targets) +
+               [must9_rdu].compact +
+               do_run(port, hostname, ech_config, must_targets)
+        print_results(rdus, verbose)
       end
 
       # @param port [Integer]
       # @param hostname [String]
       # @param ech_config [ECHConfig]
       # @param targets [Array<EchSpec::SpecGroup>]
-      # @param verbose [Boolean]
-      def do_run(port, hostname, ech_config, targets, verbose)
-        rdus = targets.flat_map do |g|
+      #
+      # @return [Array<ResultDescURL>]
+      def do_run(port, hostname, ech_config, targets)
+        targets.flat_map do |g|
           g.spec_cases.map do |sc|
             result = sc.method.call(hostname, port, ech_config)
             desc = desc(sc.description, g.section)
@@ -152,8 +160,6 @@ module EchSpec
             ResultDescURL.new(result:, desc:, url:)
           end
         end
-
-        print_results(rdus, verbose)
       end
 
       # @param description [String]
@@ -176,18 +182,18 @@ module EchSpec
       # @param force_compliant [Boolean]
       #
       # @return [ECHConfig]
+      # @return [ResultDescURL | NilClass]
       def try_get_ech_config(fpath, hostname, force_compliant)
         # https://datatracker.ietf.org/doc/html/rfc9849#section-9
-        result = Spec9.try_get_ech_config(fpath, hostname, force_compliant)
-        desc = desc(Spec9.description, Spec9.section)
-        url = url(Spec9.section)
+        result = Must9.try_get_ech_config(fpath, hostname, force_compliant)
+        desc = desc(Must9.description, Must9.section)
+        url = url(Must9.section)
 
         case result
         in Ok(ech_config) if force_compliant
-          print_summary(result, desc)
-          ech_config
+          [ech_config, ResultDescURL.new(result:, desc:, url:)]
         in Ok(ech_config)
-          ech_config
+          [ech_config, nil]
         in Err(details, _)
           print_results([ResultDescURL.new(result:, desc:, url:)], true)
           exit 1
@@ -195,17 +201,25 @@ module EchSpec
       end
 
       def spec_groups
+        generics + musts
+      end
+
+      def generics
+        []
+      end
+
+      def musts
         # https://datatracker.ietf.org/doc/html/rfc9849#section-5
-        groups = [Spec5_11, Spec5_1_9, Spec5_1_10]
+        groups = [Must5_11, Must5_1_9, Must5_1_10]
 
         # https://datatracker.ietf.org/doc/html/rfc9849#section-7
-        groups += [Spec7_3, Spec7_5, Spec7_1_11, Spec7_1_13, Spec7_1_14_2_1, Spec7_1_1_2, Spec7_1_1_5, Spec7_1_1_7, Spec7_2_1]
+        groups += [Must7_3, Must7_5, Must7_1_11, Must7_1_13, Must7_1_14_2_1, Must7_1_1_2, Must7_1_1_5, Must7_1_1_7, Must7_2_1]
 
         groups.map(&:spec_group)
       end
 
       def sections
-        (spec_groups + [Spec9]).map(&:section)
+        (spec_groups + [Must9]).map(&:section)
       end
     end
   end

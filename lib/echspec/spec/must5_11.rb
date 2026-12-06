@@ -1,6 +1,6 @@
 module EchSpec
   module Spec
-    class Spec5_11 < WithSocket
+    class Must5_11 < WithSocket
       # Finally, when the client offers the "encrypted_client_hello", if the
       # payload is the inner variant and the server responds with
       # HelloRetryRequest, it MUST include an "encrypted_client_hello"
@@ -34,7 +34,7 @@ module EchSpec
       #
       # @return [EchSpec::Ok | Err]
       def self.validate_hrr_ech_length(hostname, port, ech_config)
-        Spec5_11.new.do_validate_hrr_ech_length(hostname, port, ech_config)
+        Must5_11.new.do_validate_hrr_ech_length(hostname, port, ech_config)
       end
 
       # @param hostname [String]

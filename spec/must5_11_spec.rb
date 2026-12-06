@@ -1,6 +1,6 @@
 require_relative 'spec_helper'
 
-RSpec.describe EchSpec::Spec::Spec5_11 do
+RSpec.describe EchSpec::Spec::Must5_11 do
   context 'validate_hrr_ech' do
     def hrr(extensions)
       TTTLS13::Message::ServerHello.new(
@@ -29,17 +29,17 @@ RSpec.describe EchSpec::Spec::Spec5_11 do
     end
 
     it 'returns Ok, if HelloRetryRequest includes 8-byte "encrypted_client_hello"' do
-      expect(EchSpec::Spec::Spec5_11.new.validate_hrr_ech(hrr_with_8byte_ech)).to be_a EchSpec::Ok
+      expect(EchSpec::Spec::Must5_11.new.validate_hrr_ech(hrr_with_8byte_ech)).to be_a EchSpec::Ok
     end
 
     it 'returns Err, if HelloRetryRequest includes 7-byte "encrypted_client_hello"' do
-      result = EchSpec::Spec::Spec5_11.new.validate_hrr_ech(hrr_with_7byte_ech)
+      result = EchSpec::Spec::Must5_11.new.validate_hrr_ech(hrr_with_7byte_ech)
       expect(result).to be_a EchSpec::Err
       expect(result.details).to eq 'HelloRetryRequest "encrypted_client_hello" extension has 7-byte payload, expected 8 bytes'
     end
 
     it 'returns Err, if HelloRetryRequest does not include "encrypted_client_hello"' do
-      result = EchSpec::Spec::Spec5_11.new.validate_hrr_ech(hrr_without_ech)
+      result = EchSpec::Spec::Must5_11.new.validate_hrr_ech(hrr_without_ech)
       expect(result).to be_a EchSpec::Err
       expect(result.details).to eq 'HelloRetryRequest did not include "encrypted_client_hello" extension'
     end

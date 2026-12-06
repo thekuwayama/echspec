@@ -1,6 +1,6 @@
 require_relative 'spec_helper'
 
-RSpec.describe EchSpec::Spec::Spec9 do
+RSpec.describe EchSpec::Spec::Must9 do
   let(:public_key) do
     OpenSSL::PKey.generate_key('X25519').raw_public_key
   end
@@ -37,23 +37,23 @@ RSpec.describe EchSpec::Spec::Spec9 do
     end
 
     it 'could parse' do
-      expect(EchSpec::Spec::Spec9.send(:parse_pem, pem)).to be_a EchSpec::Ok
+      expect(EchSpec::Spec::Must9.send(:parse_pem, pem)).to be_a EchSpec::Ok
     end
 
     it 'returns Err, if PEM does not include ECHConfig' do
-      result = EchSpec::Spec::Spec9.send(:parse_pem, pem_without_ech_config)
+      result = EchSpec::Spec::Must9.send(:parse_pem, pem_without_ech_config)
       expect(result).to be_a EchSpec::Err
       expect(result.details).to start_with 'Failed to parse ECHConfig PEM file'
     end
 
     it 'returns Err, if the length of ECHConfigList mismatches' do
-      result = EchSpec::Spec::Spec9.send(:parse_pem, pem_with_mismatched_length)
+      result = EchSpec::Spec::Must9.send(:parse_pem, pem_with_mismatched_length)
       expect(result).to be_a EchSpec::Err
       expect(result.details).to eq 'Failed to parse ECHConfig on the PEM file.'
     end
 
     it 'returns Err, if ECHConfigList is shorter than 2 bytes' do
-      result = EchSpec::Spec::Spec9.send(:parse_pem, pem_with_too_short_length)
+      result = EchSpec::Spec::Must9.send(:parse_pem, pem_with_too_short_length)
       expect(result).to be_a EchSpec::Err
       expect(result.details).to eq 'Failed to parse ECHConfig on the PEM file.'
     end
@@ -77,23 +77,23 @@ RSpec.describe EchSpec::Spec::Spec9 do
     end
 
     it 'returns Ok with the compliant ECHConfig' do
-      result = EchSpec::Spec::Spec9.validate_compliant_ech_configs([non_compliant_kem, compliant])
+      result = EchSpec::Spec::Must9.validate_compliant_ech_configs([non_compliant_kem, compliant])
       expect(result).to be_a EchSpec::Ok
       expect(result.obj).to be compliant
     end
 
     it 'returns Err, if KEM is not DHKEM(X25519, HKDF-SHA256)' do
-      result = EchSpec::Spec::Spec9.validate_compliant_ech_configs([non_compliant_kem])
+      result = EchSpec::Spec::Must9.validate_compliant_ech_configs([non_compliant_kem])
       expect(result).to be_a EchSpec::Err
       expect(result.details).to eq 'ECHConfigs does NOT include HPKE cipher suite: KEM: DHKEM(X25519, HKDF-SHA256), KDF: HKDF-SHA256 and AEAD: AES-128-GCM.'
     end
 
     it 'returns Err, if KDF is not HKDF-SHA256' do
-      expect(EchSpec::Spec::Spec9.validate_compliant_ech_configs([non_compliant_kdf])).to be_a EchSpec::Err
+      expect(EchSpec::Spec::Must9.validate_compliant_ech_configs([non_compliant_kdf])).to be_a EchSpec::Err
     end
 
     it 'returns Err, if AEAD is not AES-128-GCM' do
-      expect(EchSpec::Spec::Spec9.validate_compliant_ech_configs([non_compliant_aead])).to be_a EchSpec::Err
+      expect(EchSpec::Spec::Must9.validate_compliant_ech_configs([non_compliant_aead])).to be_a EchSpec::Err
     end
   end
 
@@ -119,31 +119,31 @@ RSpec.describe EchSpec::Spec::Spec9 do
     end
 
     it 'returns Ok, if the origin-svcb well-known resource has ech SvcParams' do
-      result = EchSpec::Spec::Spec9.parse_origin_svcb(body_with_ech)
+      result = EchSpec::Spec::Must9.parse_origin_svcb(body_with_ech)
       expect(result).to be_a EchSpec::Ok
       expect(result.obj.length).to eq 1
     end
 
     it 'returns Err, if the length of ECHConfigList mismatches' do
-      result = EchSpec::Spec::Spec9.parse_origin_svcb(body_with_mismatched_length)
+      result = EchSpec::Spec::Must9.parse_origin_svcb(body_with_mismatched_length)
       expect(result).to be_a EchSpec::Err
       expect(result.details).to eq 'Failed to parse ECHConfig on the origin-svcb well-known resource.'
     end
 
     it 'returns Err, if ECHConfigList is shorter than 2 bytes' do
-      result = EchSpec::Spec::Spec9.parse_origin_svcb(body_with_too_short_length)
+      result = EchSpec::Spec::Must9.parse_origin_svcb(body_with_too_short_length)
       expect(result).to be_a EchSpec::Err
       expect(result.details).to eq 'Failed to parse ECHConfig on the origin-svcb well-known resource.'
     end
 
     it 'returns Err, if the origin-svcb well-known resource does not have ech SvcParams' do
-      result = EchSpec::Spec::Spec9.parse_origin_svcb(body_without_ech)
+      result = EchSpec::Spec::Must9.parse_origin_svcb(body_without_ech)
       expect(result).to be_a EchSpec::Err
       expect(result.details).to eq 'The origin-svcb well-known resource does NOT have ech SvcParams.'
     end
 
     it 'returns Err, if the body is not JSON' do
-      expect(EchSpec::Spec::Spec9.parse_origin_svcb(body_not_json)).to be_a EchSpec::Err
+      expect(EchSpec::Spec::Must9.parse_origin_svcb(body_not_json)).to be_a EchSpec::Err
     end
   end
 end
