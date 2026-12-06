@@ -23,6 +23,10 @@ module EchSpec
             SpecCase.new(
               'accepts ECH and selects TLS_AES_128_GCM_SHA256, if ClientHelloInner offers only TLS_AES_128_GCM_SHA256 and ClientHelloOuter offers only TLS_AES_256_GCM_SHA384.',
               method(:validate_inner_cipher_suites)
+            ),
+            SpecCase.new(
+              'accepts ECH and selects "http/1.1", if ClientHelloInner offers only "http/1.1" and ClientHelloOuter offers only "h2".',
+              method(:validate_inner_alpn)
             )
           ]
         )
@@ -77,6 +81,38 @@ module EchSpec
             unless sh.cipher_suite == TTTLS13::CipherSuite::TLS_AES_128_GCM_SHA256
 
           validate_handshake(transcript, key_schedule)
+        end
+      end
+
+      # @param hostname [String]
+      # @param port [Integer]
+      # @param ech_config [ECHConfig]
+      #
+      # @return [EchSpec::Ok | Err]
+      def self.validate_inner_alpn(hostname, port, ech_config)
+        Generic6_1_7_4.new.do_validate_inner_alpn(hostname, port, ech_config)
+      end
+
+      # @param hostname [String]
+      # @param port [Integer]
+      # @param ech_config [ECHConfig]
+      #
+      # @return [EchSpec::Ok | Err]
+      def do_validate_inner_alpn(hostname, port, ech_config)
+        with_socket(hostname, port) do |socket|
+          transcript, key_schedule = send_ch_with_different_alpn(socket, hostname, ech_config)
+          result = validate_handshake(transcript, key_schedule)
+          return result if result.is_a?(Err)
+
+          ee, = transcript[TTTLS13::EE]
+          alpn = ee.extensions[TTTLS13::Message::ExtensionType::APPLICATION_LAYER_PROTOCOL_NEGOTIATION]
+          return Err.new('EncryptedExtensions did not include "application_layer_protocol_negotiation" extension', message_stack) \
+            if alpn.nil?
+
+          return Err.new('EncryptedExtensions "application_layer_protocol_negotiation" did not match the one offered in ClientHelloInner', message_stack) \
+            unless alpn.protocol_name_list == ['http/1.1']
+
+          Ok.new(nil)
         end
       end
 
@@ -203,6 +239,59 @@ module EchSpec
       # rubocop: enable Metrics/AbcSize
       # rubocop: enable Metrics/MethodLength
 
+      # rubocop: disable Metrics/AbcSize
+      # rubocop: disable Metrics/MethodLength
+      def send_ch_with_different_alpn(socket, hostname, ech_config)
+        conn = TLS13Client::Connection.new(socket, :client)
+        inner_ech = TTTLS13::Message::Extension::ECHClientHello.new_inner
+        exs, shared_secret = TLS13Client.gen_ch_extensions(hostname)
+        # ClientHelloInner offers only http/1.1
+        exs << TTTLS13::Message::Extension::Alpn.new(['http/1.1'])
+        inner = TTTLS13::Message::ClientHello.new(
+          cipher_suites: TTTLS13::CipherSuites.new(TLS13Client::DEFAULT_CH_CIPHER_SUITES),
+          extensions: exs.merge(
+            TTTLS13::Message::ExtensionType::ENCRYPTED_CLIENT_HELLO => inner_ech
+          )
+        )
+
+        selector = proc { |x| TLS13Client.select_ech_hpke_cipher_suite(x) }
+        ch, inner, = DifferentAlpnEch.offer_ech(inner, ech_config, selector)
+        conn.send_record(
+          TTTLS13::Message::Record.new(
+            type: TTTLS13::Message::ContentType::HANDSHAKE,
+            messages: [ch],
+            cipher: TTTLS13::Cryptograph::Passer.new
+          )
+        )
+        @stack << inner
+        @stack << ch
+
+        transcript = TTTLS13::Transcript.new
+        transcript[TTTLS13::CH] = [inner, inner.serialize]
+        recv, = conn.recv_message(TTTLS13::Cryptograph::Passer.new)
+        @stack << recv
+        raise Error::BeforeTargetSituationError, 'not received ServerHello' \
+          if recv.is_a?(TTTLS13::Message::ServerHello) && recv.hrr?
+        return [transcript, nil] unless recv.is_a?(TTTLS13::Message::ServerHello)
+
+        sh = recv
+        transcript[TTTLS13::SH] = [sh, sh.serialize]
+        kse = sh.extensions[TTTLS13::Message::ExtensionType::KEY_SHARE]
+                .key_share_entry.first
+        key_schedule = TTTLS13::KeySchedule.new(
+          psk: nil,
+          shared_secret: shared_secret.build(kse.group, kse.key_exchange),
+          cipher_suite: sh.cipher_suite,
+          transcript:
+        )
+        return [transcript, key_schedule] \
+          unless sh.random[-8..] == key_schedule.accept_confirmation
+
+        [TLS13Client.recv_server_handshake_messages(conn, transcript, key_schedule, @stack), key_schedule]
+      end
+      # rubocop: enable Metrics/AbcSize
+      # rubocop: enable Metrics/MethodLength
+
       class DifferentKeyShareEch < TTTLS13::Ech
         # @param inner [TTTLS13::Message::ClientHello]
         # @param maximum_name_length [Integer]
@@ -255,6 +344,30 @@ module EchSpec
             cipher_suites: TTTLS13::CipherSuites.new([TTTLS13::CipherSuite::TLS_AES_256_GCM_SHA384]),
             legacy_compression_methods: aad.legacy_compression_methods,
             extensions: aad.extensions
+          )
+        end
+        # rubocop: enable Metrics/ParameterLists
+      end
+
+      class DifferentAlpnEch < TTTLS13::Ech
+        # rubocop: disable Metrics/ParameterLists
+        def self.new_ch_outer_aad(inner,
+                                  cipher_suite,
+                                  config_id,
+                                  enc,
+                                  payload_len,
+                                  server_name)
+          aad = super
+          # ClientHelloOuter offers only h2
+          TTTLS13::Message::ClientHello.new(
+            legacy_version: aad.legacy_version,
+            legacy_session_id: aad.legacy_session_id,
+            cipher_suites: aad.cipher_suites,
+            legacy_compression_methods: aad.legacy_compression_methods,
+            extensions: aad.extensions.merge(
+              TTTLS13::Message::ExtensionType::APPLICATION_LAYER_PROTOCOL_NEGOTIATION => \
+                TTTLS13::Message::Extension::Alpn.new(['h2'])
+            )
           )
         end
         # rubocop: enable Metrics/ParameterLists
