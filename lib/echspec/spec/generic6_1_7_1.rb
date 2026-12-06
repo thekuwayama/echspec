@@ -1,7 +1,10 @@
 module EchSpec
   module Spec
     class Generic6_1_7_1 < WithSocket
-      # It MUST offer to negotiate TLS 1.3 or above.
+      # Next, it constructs a partial ClientHelloOuterAAD as it does a
+      # standard ClientHello, with the exception of the following rules:
+      #
+      # * It MUST offer to negotiate TLS 1.3 or above.
       #
       # https://datatracker.ietf.org/doc/html/rfc9849#section-6.1-7.1
 
