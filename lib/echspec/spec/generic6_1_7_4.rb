@@ -44,7 +44,7 @@ module EchSpec
           sh, = transcript[TTTLS13::SH]
           kse = sh.extensions[TTTLS13::Message::ExtensionType::KEY_SHARE]
                   .key_share_entry.first
-          return Err.new('ServerHello "key_share" group did not match the one offered in ClientHelloInner', message_stack) \
+          return Err.new('ServerHello "key_share" did not select secp256r1', message_stack) \
             unless kse.group == TTTLS13::NamedGroup::SECP256R1
 
           validate_handshake(transcript, key_schedule)
@@ -128,8 +128,6 @@ module EchSpec
         #
         # @return [String] EncodedClientHelloInner
         def self.encode_ch_inner(inner, maximum_name_length, _)
-          # "key_share" is not referenced in OuterExtensions, so that
-          # ClientHelloInner keeps its own "key_share".
           super(inner, maximum_name_length, inner.extensions)
         end
 
