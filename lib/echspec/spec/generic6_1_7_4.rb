@@ -109,7 +109,7 @@ module EchSpec
           return Err.new('EncryptedExtensions did not include "application_layer_protocol_negotiation" extension', message_stack) \
             if alpn.nil?
 
-          return Err.new('EncryptedExtensions "application_layer_protocol_negotiation" did not match the one offered in ClientHelloInner', message_stack) \
+          return Err.new('EncryptedExtensions "application_layer_protocol_negotiation" did not select "http/1.1"', message_stack) \
             unless alpn.protocol_name_list == ['http/1.1']
 
           Ok.new(nil)
