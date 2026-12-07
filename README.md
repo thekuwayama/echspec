@@ -60,6 +60,7 @@ TLS Encrypted Client Hello Server
         ✔ accepts ECH and negotiates TLS 1.3, if ClientHelloInner offers only TLS 1.3 and ClientHelloOuter offers TLS 1.3 and TLS 1.2. [6.1-7.1]
         ✔ accepts ECH and selects secp256r1, if ClientHelloInner offers only secp256r1 and ClientHelloOuter offers only X25519. [6.1-7.4]
         ✔ accepts ECH and selects TLS_AES_128_GCM_SHA256, if ClientHelloInner offers only TLS_AES_128_GCM_SHA256 and ClientHelloOuter offers only TLS_AES_256_GCM_SHA384. [6.1-7.4]
+        ✔ accepts ECH and selects "http/1.1", if ClientHelloInner offers only "http/1.1" and ClientHelloOuter offers only "h2". [6.1-7.4]
         ✔ MUST implement the following HPKE cipher suite: KEM: DHKEM(X25519, HKDF-SHA256), KDF: HKDF-SHA256 and AEAD: AES-128-GCM. [9]
         ✔ MUST include an "encrypted_client_hello" extension with an 8-byte confirmation payload in HelloRetryRequest, if ClientHello offers the inner variant. [5-11]
         ✔ MUST abort with an "illegal_parameter" alert, if EncodedClientHelloInner is padded with non-zero values. [5.1-9]
