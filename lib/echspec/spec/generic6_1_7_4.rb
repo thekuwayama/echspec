@@ -1,5 +1,6 @@
 module EchSpec
   module Spec
+    # rubocop: disable Metrics/ClassLength
     class Generic6_1_7_4 < WithSocket
       # Next, it constructs a partial ClientHelloOuterAAD as it does a
       # standard ClientHello, with the exception of the following rules:
@@ -372,5 +373,6 @@ module EchSpec
         # rubocop: enable Metrics/ParameterLists
       end
     end
+    # rubocop: enable Metrics/ClassLength
   end
 end
