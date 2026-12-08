@@ -51,12 +51,12 @@ module EchSpec
       # @param hostname [String]
       # @param port [Integer]
       # @param ech_config [ECHConfig]
-      # @param super_ech [TTTLS13::Ech]
+      # @param ech [TTTLS13::Ech]
       #
       # @return [EchSpec::Ok | Err]
-      def do_validate_multiple_outer_extensions(hostname, port, ech_config, super_ech)
+      def do_validate_multiple_outer_extensions(hostname, port, ech_config, ech)
         with_socket(hostname, port) do |socket|
-          transcript, key_schedule = send_ch_with_multiple_outer_extensions(socket, hostname, ech_config, super_ech)
+          transcript, key_schedule = send_ch_with_multiple_outer_extensions(socket, hostname, ech_config, ech)
           validate_handshake(transcript, key_schedule)
         end
       end
@@ -75,7 +75,7 @@ module EchSpec
 
       # rubocop: disable Metrics/AbcSize
       # rubocop: disable Metrics/MethodLength
-      def send_ch_with_multiple_outer_extensions(socket, hostname, ech_config, super_ech)
+      def send_ch_with_multiple_outer_extensions(socket, hostname, ech_config, ech)
         conn = TLS13Client::Connection.new(socket, :client)
         inner_ech = TTTLS13::Message::Extension::ECHClientHello.new_inner
         exs, shared_secret = TLS13Client.gen_ch_extensions(hostname)
@@ -88,7 +88,7 @@ module EchSpec
         )
 
         selector = proc { |x| TLS13Client.select_ech_hpke_cipher_suite(x) }
-        ch, inner, = super_ech.offer_ech(inner, ech_config, selector)
+        ch, inner, = ech.offer_ech(inner, ech_config, selector)
         conn.send_record(
           TTTLS13::Message::Record.new(
             type: TTTLS13::Message::ContentType::HANDSHAKE,
