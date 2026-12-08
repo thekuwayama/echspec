@@ -57,6 +57,8 @@ $ echspec run research.cloudflare.com
 TLS Encrypted Client Hello Server
         ✔ accepts ECH and completes the handshake using ClientHelloInner. [3.2-4.2.1]
         ✔ accepts ECH and completes the handshake using ClientHelloInner, if it sent HelloRetryRequest. [3.2-4.2.1]
+        ✔ accepts ECH and completes the handshake, if OuterExtensions references "supported_groups" and "key_share", which are contiguous in ClientHelloOuter. [5.1-6]
+        ✔ accepts ECH and completes the handshake, if OuterExtensions references "supported_groups" and "key_share", which are not contiguous in ClientHelloOuter. [5.1-6]
         ✔ accepts ECH and completes the handshake, if EncodedClientHelloInner is not padded. [5.1-9]
         ✔ accepts ECH and completes the handshake, if EncodedClientHelloInner is padded with 295 zero bytes. [5.1-9]
         ✔ accepts ECH and negotiates TLS 1.3, if ClientHelloInner offers only TLS 1.3 and ClientHelloOuter offers TLS 1.3 and TLS 1.2. [6.1-7.1]
