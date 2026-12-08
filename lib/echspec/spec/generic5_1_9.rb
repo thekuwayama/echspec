@@ -19,7 +19,7 @@ module EchSpec
               method(:validate_no_padding_encoded_ch_inner)
             ),
             SpecCase.new(
-              'accepts ECH and completes the handshake, if EncodedClientHelloInner is padded with 255 zero bytes.',
+              'accepts ECH and completes the handshake, if EncodedClientHelloInner is padded with 295 zero bytes.',
               method(:validate_long_padding_encoded_ch_inner)
             )
           ]
@@ -154,7 +154,7 @@ module EchSpec
         def self.padding_encoded_ch_inner(s,
                                           _server_name_length,
                                           _maximum_name_length)
-          s + 255.zeros # EncodedClientHelloInner is padded with 255 zero bytes
+          s + 295.zeros # EncodedClientHelloInner is padded with 295 zero bytes
         end
       end
     end
