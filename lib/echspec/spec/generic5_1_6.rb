@@ -21,6 +21,10 @@ module EchSpec
             SpecCase.new(
               'accepts ECH and completes the handshake, if OuterExtensions references "supported_groups" and "key_share", which are contiguous in ClientHelloOuter.',
               method(:validate_multiple_outer_extensions)
+            ),
+            SpecCase.new(
+              'accepts ECH and completes the handshake, if OuterExtensions references "supported_groups" and "key_share", which are not contiguous in ClientHelloOuter.',
+              method(:validate_not_contiguous_outer_extensions)
             )
           ]
         )
@@ -32,7 +36,7 @@ module EchSpec
       #
       # @return [EchSpec::Ok | Err]
       def self.validate_multiple_outer_extensions(hostname, port, ech_config)
-        Generic5_1_6.new.do_validate_multiple_outer_extensions(hostname, port, ech_config)
+        Generic5_1_6.new.do_validate_multiple_outer_extensions(hostname, port, ech_config, TTTLS13::Ech)
       end
 
       # @param hostname [String]
@@ -40,9 +44,19 @@ module EchSpec
       # @param ech_config [ECHConfig]
       #
       # @return [EchSpec::Ok | Err]
-      def do_validate_multiple_outer_extensions(hostname, port, ech_config)
+      def self.validate_not_contiguous_outer_extensions(hostname, port, ech_config)
+        Generic5_1_6.new.do_validate_multiple_outer_extensions(hostname, port, ech_config, NotContiguousEch)
+      end
+
+      # @param hostname [String]
+      # @param port [Integer]
+      # @param ech_config [ECHConfig]
+      # @param super_ech [TTTLS13::Ech]
+      #
+      # @return [EchSpec::Ok | Err]
+      def do_validate_multiple_outer_extensions(hostname, port, ech_config, super_ech)
         with_socket(hostname, port) do |socket|
-          transcript, key_schedule = send_ch_with_multiple_outer_extensions(socket, hostname, ech_config)
+          transcript, key_schedule = send_ch_with_multiple_outer_extensions(socket, hostname, ech_config, super_ech)
           validate_handshake(transcript, key_schedule)
         end
       end
@@ -61,7 +75,7 @@ module EchSpec
 
       # rubocop: disable Metrics/AbcSize
       # rubocop: disable Metrics/MethodLength
-      def send_ch_with_multiple_outer_extensions(socket, hostname, ech_config)
+      def send_ch_with_multiple_outer_extensions(socket, hostname, ech_config, super_ech)
         conn = TLS13Client::Connection.new(socket, :client)
         inner_ech = TTTLS13::Message::Extension::ECHClientHello.new_inner
         exs, shared_secret = TLS13Client.gen_ch_extensions(hostname)
@@ -74,7 +88,7 @@ module EchSpec
         )
 
         selector = proc { |x| TLS13Client.select_ech_hpke_cipher_suite(x) }
-        ch, inner, = TTTLS13::Ech.offer_ech(inner, ech_config, selector)
+        ch, inner, = super_ech.offer_ech(inner, ech_config, selector)
         conn.send_record(
           TTTLS13::Message::Record.new(
             type: TTTLS13::Message::ContentType::HANDSHAKE,
@@ -130,6 +144,35 @@ module EchSpec
           replaced << TTTLS13::Message::Extension::ECHOuterExtensions.new(tmp2.keys)
           replaced
         end
+      end
+
+      class NotContiguousEch < TTTLS13::Ech
+        # rubocop: disable Metrics/ParameterLists
+        def self.new_ch_outer_aad(inner,
+                                  cipher_suite,
+                                  config_id,
+                                  enc,
+                                  payload_len,
+                                  server_name)
+          aad = super
+          # signature_algorithms is between supported_groups and key_share in ClientHelloOuter
+          TTTLS13::Message::ClientHello.new(
+            legacy_version: aad.legacy_version,
+            legacy_session_id: aad.legacy_session_id,
+            cipher_suites: aad.cipher_suites,
+            legacy_compression_methods: aad.legacy_compression_methods,
+            extensions: TTTLS13::Message::Extensions.new(
+              aad.extensions.except(
+                TTTLS13::Message::ExtensionType::SIGNATURE_ALGORITHMS,
+                TTTLS13::Message::ExtensionType::KEY_SHARE
+              ).values + aad.extensions.values_at(
+                TTTLS13::Message::ExtensionType::SIGNATURE_ALGORITHMS,
+                TTTLS13::Message::ExtensionType::KEY_SHARE
+              )
+            )
+          )
+        end
+        # rubocop: enable Metrics/ParameterLists
       end
     end
   end
