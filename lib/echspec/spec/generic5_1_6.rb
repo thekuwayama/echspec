@@ -30,6 +30,10 @@ module EchSpec
         )
       end
 
+      # E: supported_groups, F: key_share
+      # - EncodedClientHelloInner: [A B C D ech_outer_extensions[E F]]
+      # - ClientHelloOuter:        [A B C D E F]
+      #
       # @param hostname [String]
       # @param port [Integer]
       # @param ech_config [ECHConfig]
@@ -39,6 +43,10 @@ module EchSpec
         Generic5_1_6.new.do_validate_multiple_outer_extensions(hostname, port, ech_config, TTTLS13::Ech)
       end
 
+      # C: signature_algorithms, E: supported_groups, F: key_share
+      # - EncodedClientHelloInner: [A B C D ech_outer_extensions[E F]]
+      # - ClientHelloOuter:        [A B D E C F]
+      #
       # @param hostname [String]
       # @param port [Integer]
       # @param ech_config [ECHConfig]
