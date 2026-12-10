@@ -156,19 +156,18 @@ module EchSpec
                                   server_name)
           aad = super
           # signature_algorithms is between supported_groups and key_share in ClientHelloOuter
+          not_contiguous = [
+            TTTLS13::Message::ExtensionType::SUPPORTED_GROUPS,
+            TTTLS13::Message::ExtensionType::SIGNATURE_ALGORITHMS,
+            TTTLS13::Message::ExtensionType::KEY_SHARE
+          ]
           TTTLS13::Message::ClientHello.new(
-            legacy_version: aad.legacy_version,
-            legacy_session_id: aad.legacy_session_id,
-            cipher_suites: aad.cipher_suites,
-            legacy_compression_methods: aad.legacy_compression_methods,
+            legacy_version: inner.legacy_version,
+            legacy_session_id: inner.legacy_session_id,
+            cipher_suites: inner.cipher_suites,
+            legacy_compression_methods: inner.legacy_compression_methods,
             extensions: TTTLS13::Message::Extensions.new(
-              aad.extensions.except(
-                TTTLS13::Message::ExtensionType::SIGNATURE_ALGORITHMS,
-                TTTLS13::Message::ExtensionType::KEY_SHARE
-              ).values + aad.extensions.values_at(
-                TTTLS13::Message::ExtensionType::SIGNATURE_ALGORITHMS,
-                TTTLS13::Message::ExtensionType::KEY_SHARE
-              )
+              aad.extensions.except(*not_contiguous).values + aad.extensions.values_at(*not_contiguous)
             )
           )
         end
