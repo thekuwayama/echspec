@@ -161,15 +161,8 @@ module EchSpec
             TTTLS13::Message::ExtensionType::SIGNATURE_ALGORITHMS,
             TTTLS13::Message::ExtensionType::KEY_SHARE
           ]
-          TTTLS13::Message::ClientHello.new(
-            legacy_version: inner.legacy_version,
-            legacy_session_id: inner.legacy_session_id,
-            cipher_suites: inner.cipher_suites,
-            legacy_compression_methods: inner.legacy_compression_methods,
-            extensions: TTTLS13::Message::Extensions.new(
-              aad.extensions.except(*not_contiguous).values + aad.extensions.values_at(*not_contiguous)
-            )
-          )
+          not_contiguous.map { |t| aad.extensions.delete(t) }.each { |ex| aad.extensions << ex }
+          aad
         end
         # rubocop: enable Metrics/ParameterLists
       end
