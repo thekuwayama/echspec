@@ -61,6 +61,7 @@ TLS Encrypted Client Hello Server
         ✔ accepts ECH and completes the handshake, if OuterExtensions references "supported_groups" and "key_share", which are not contiguous in ClientHelloOuter. [5.1-6]
         ✔ accepts ECH and completes the handshake, if EncodedClientHelloInner is not padded. [5.1-9]
         ✔ accepts ECH and completes the handshake, if EncodedClientHelloInner is padded with 295 zero bytes. [5.1-9]
+        ✔ accepts ECH and echoes the legacy_session_id of ClientHelloOuter, if EncodedClientHelloInner has an empty legacy_session_id. [5.1-10]
         ✔ accepts ECH and negotiates TLS 1.3, if ClientHelloInner offers only TLS 1.3 and ClientHelloOuter offers TLS 1.3 and TLS 1.2. [6.1-7.1]
         ✔ accepts ECH and selects secp256r1, if ClientHelloInner offers only secp256r1 and ClientHelloOuter offers only X25519. [6.1-7.4]
         ✔ accepts ECH and selects TLS_AES_128_GCM_SHA256, if ClientHelloInner offers only TLS_AES_128_GCM_SHA256 and ClientHelloOuter offers only TLS_AES_256_GCM_SHA384. [6.1-7.4]
