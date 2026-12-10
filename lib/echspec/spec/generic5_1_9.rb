@@ -146,6 +146,13 @@ module EchSpec
       class LongPaddingEch < TTTLS13::Ech
         using TTTLS13::Refinements
 
+        MAX_NAME_LEN = 255       # maximum_name_length (uint8) is at most 255
+        SERVER_NAME_EXT_LEN = 9  # added with the name, if ClientHelloInner has no "server_name"
+        MAX_ROUND_UP_LEN = 31    # rounding up to a multiple of 32 bytes adds at most 31 bytes
+
+        # the longest padding in the recommended padding scheme (Section 6.1.3)
+        LONG_PADDING_LEN = MAX_NAME_LEN + SERVER_NAME_EXT_LEN + MAX_ROUND_UP_LEN
+
         # @param s [String]
         # @param _server_name_length [Integer]
         # @param _maximum_name_length [Integer]
@@ -154,7 +161,7 @@ module EchSpec
         def self.padding_encoded_ch_inner(s,
                                           _server_name_length,
                                           _maximum_name_length)
-          s + 295.zeros # EncodedClientHelloInner is padded with 295 zero bytes
+          s + LONG_PADDING_LEN.zeros # EncodedClientHelloInner is padded with 295 zero bytes
         end
       end
     end
