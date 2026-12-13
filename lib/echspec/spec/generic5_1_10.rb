@@ -14,6 +14,10 @@ module EchSpec
             SpecCase.new(
               'accepts ECH and echoes the legacy_session_id of ClientHelloOuter, if EncodedClientHelloInner has an empty legacy_session_id.',
               method(:validate_echo_outer_legacy_session_id)
+            ),
+            SpecCase.new(
+              'accepts ECH and echoes the empty legacy_session_id, if ClientHelloOuter has an empty legacy_session_id.',
+              method(:validate_echo_empty_legacy_session_id)
             )
           ]
         )
@@ -35,10 +39,35 @@ module EchSpec
       # @return [EchSpec::Ok | Err]
       def do_validate_echo_outer_legacy_session_id(hostname, port, ech_config)
         with_socket(hostname, port) do |socket|
-          transcript, key_schedule, ch = send_ch(socket, hostname, ech_config)
+          transcript, key_schedule, ch = send_ch(socket, hostname, ech_config, OpenSSL::Random.random_bytes(32))
           sh, = transcript[TTTLS13::SH]
           return Err.new('ServerHello.legacy_session_id_echo did not match ClientHelloOuter.legacy_session_id', message_stack) \
             unless sh.legacy_session_id_echo == ch.legacy_session_id
+
+          validate_handshake(transcript, key_schedule)
+        end
+      end
+
+      # @param hostname [String]
+      # @param port [Integer]
+      # @param ech_config [ECHConfig]
+      #
+      # @return [EchSpec::Ok | Err]
+      def self.validate_echo_empty_legacy_session_id(hostname, port, ech_config)
+        Generic5_1_10.new.do_validate_echo_empty_legacy_session_id(hostname, port, ech_config)
+      end
+
+      # @param hostname [String]
+      # @param port [Integer]
+      # @param ech_config [ECHConfig]
+      #
+      # @return [EchSpec::Ok | Err]
+      def do_validate_echo_empty_legacy_session_id(hostname, port, ech_config)
+        with_socket(hostname, port) do |socket|
+          transcript, key_schedule, = send_ch(socket, hostname, ech_config, '')
+          sh, = transcript[TTTLS13::SH]
+          return Err.new('ServerHello.legacy_session_id_echo was not empty', message_stack) \
+            unless sh.legacy_session_id_echo.empty?
 
           validate_handshake(transcript, key_schedule)
         end
@@ -58,11 +87,12 @@ module EchSpec
 
       # rubocop: disable Metrics/AbcSize
       # rubocop: disable Metrics/MethodLength
-      def send_ch(socket, hostname, ech_config)
+      def send_ch(socket, hostname, ech_config, legacy_session_id)
         conn = TLS13Client::Connection.new(socket, :client)
         inner_ech = TTTLS13::Message::Extension::ECHClientHello.new_inner
         exs, shared_secret = TLS13Client.gen_ch_extensions(hostname)
         inner = TTTLS13::Message::ClientHello.new(
+          legacy_session_id:,
           cipher_suites: TTTLS13::CipherSuites.new(TLS13Client::DEFAULT_CH_CIPHER_SUITES),
           extensions: exs.merge(
             TTTLS13::Message::ExtensionType::ENCRYPTED_CLIENT_HELLO => inner_ech
