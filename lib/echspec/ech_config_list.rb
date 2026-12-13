@@ -33,7 +33,7 @@ module EchSpec
 
     # https://datatracker.ietf.org/doc/html/rfc9849#section-4-11
     #
-    # @return [ECHConfig]
+    # @return [ECHConfig | NilClass]
     def preferred_ech_config
       @ech_configs.first
     end
