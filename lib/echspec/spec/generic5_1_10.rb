@@ -48,7 +48,7 @@ module EchSpec
           # generate a new 32-byte value.
           #
           # https://datatracker.ietf.org/doc/html/rfc8446#section-4.1.2
-          transcript, key_schedule, ch = send_ch(socket, hostname, ech_config, OpenSSL::Random.random_bytes(32))
+          transcript, key_schedule, ch = send_ch_with_legacy_session_id(socket, hostname, ech_config, OpenSSL::Random.random_bytes(32))
           sh, = transcript[TTTLS13::SH]
           return Err.new('ServerHello.legacy_session_id_echo did not match ClientHelloOuter.legacy_session_id', message_stack) \
             unless sh.legacy_session_id_echo == ch.legacy_session_id
@@ -77,7 +77,7 @@ module EchSpec
           # zero-valued single byte length field).
           #
           # https://datatracker.ietf.org/doc/html/rfc8446#section-4.1.2
-          transcript, key_schedule, = send_ch(socket, hostname, ech_config, '')
+          transcript, key_schedule, = send_ch_with_legacy_session_id(socket, hostname, ech_config, '')
           sh, = transcript[TTTLS13::SH]
           return Err.new('ServerHello.legacy_session_id_echo was not empty', message_stack) \
             unless sh.legacy_session_id_echo.empty?
@@ -100,7 +100,7 @@ module EchSpec
 
       # rubocop: disable Metrics/AbcSize
       # rubocop: disable Metrics/MethodLength
-      def send_ch(socket, hostname, ech_config, legacy_session_id)
+      def send_ch_with_legacy_session_id(socket, hostname, ech_config, legacy_session_id)
         conn = TLS13Client::Connection.new(socket, :client)
         inner_ech = TTTLS13::Message::Extension::ECHClientHello.new_inner
         exs, shared_secret = TLS13Client.gen_ch_extensions(hostname)
