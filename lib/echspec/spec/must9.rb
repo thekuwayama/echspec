@@ -17,44 +17,28 @@ module EchSpec
 
         # @param fpath [String | NilClass]
         # @param hostname [String]
-        # @param force_compliant [Boolean]
         #
-        # @return [EchSpec::Ok<ECHConfig> | Err]
-        def try_get_ech_config(fpath, hostname, force_compliant)
+        # @return [EchSpec::Ok<ECHConfigList> | Err]
+        def try_get_ech_configs(fpath, hostname)
           result = if fpath.nil?
                      resolve_ech_configs(hostname)
                    else
                      parse_pem(File.open(fpath).read)
                    end
 
-          ech_configs = case result
-                        in Ok(obj)
-                          obj
-                        in Err
-                          return result
-                        end
-
-          if force_compliant
-            validate_compliant_ech_configs(ech_configs)
-          else
-            Ok.new(ech_configs.first)
+          case result
+          in Ok(ech_configs)
+            Ok.new(ECHConfigList.new(ech_configs))
+          in Err
+            result
           end
         end
 
-        # @param ech_configs [Array<ECHConfig>]
+        # @param ech_configs [ECHConfigList]
         #
         # @return [EchSpec::Ok | Err]
         def validate_compliant_ech_configs(ech_configs)
-          ech_config = ech_configs.find do |c|
-            kconfig = c.echconfig_contents.key_config
-            valid_kem_id = kconfig.kem_id.uint16 == HPKE::DHKEM_X25519_HKDF_SHA256
-            valid_cipher_suite = kconfig.cipher_suites.any? do |cs|
-              cs.kdf_id.uint16 == HPKE::HKDF_SHA256 && cs.aead_id.uint16 == HPKE::AES_128_GCM
-            end
-
-            valid_kem_id && valid_cipher_suite
-          end
-          return Ok.new(ech_config) unless ech_config.nil?
+          return Ok.new(nil) if ech_configs.compliant?
 
           Err.new('ECHConfigs does NOT include HPKE cipher suite: KEM: DHKEM(X25519, HKDF-SHA256), KDF: HKDF-SHA256 and AEAD: AES-128-GCM.', nil)
         end

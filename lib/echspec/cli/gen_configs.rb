@@ -37,7 +37,7 @@ module EchSpec
 
       def write(fpath)
         key = OpenSSL::PKey.generate_key('X25519')
-        echconfigs = ECHConfigList.new([EchConfig.gen_ech_config(key.raw_public_key)])
+        echconfigs = ::ECHConfigList.new([EchConfig.gen_ech_config(key.raw_public_key)])
         File.write(fpath, key.private_to_pem + echconfigs.to_pem)
       end
     end
