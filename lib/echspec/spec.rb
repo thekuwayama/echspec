@@ -170,8 +170,13 @@ module EchSpec
         puts 'TLS Encrypted Client Hello Server'
         ech_config, must9_rdu = try_get_ech_config_to_offer(fpath, hostname, force_compliant)
 
-        rdus = do_run(port, hostname, ech_config, generics) +
-               [do_run_each_ech_config(port, hostname, ech_configs)] +
+        generic_rdus = generics.flat_map do |g|
+          next [do_run_each_ech_config(port, hostname, ech_configs)] if g == Generic4_11
+
+          do_run(port, hostname, ech_config, [g])
+        end
+
+        rdus = generic_rdus +
                [must9_rdu].compact +
                do_run(port, hostname, ech_config, musts)
         print_results(rdus, verbose)
@@ -182,7 +187,6 @@ module EchSpec
       # @param hostname [String]
       # @param sections [Array<String>]
       # @param verbose [Boolean]
-      # rubocop: disable Metrics/AbcSize
       def run_only(fpath, port, hostname, sections, verbose)
         generic_targets = generics.filter { |g| sections.include?(g.section) }
         must_targets = musts.filter { |g| sections.include?(g.section) }
@@ -192,15 +196,17 @@ module EchSpec
         puts 'TLS Encrypted Client Hello Server'
         ech_config, must9_rdu = try_get_ech_config_to_offer(fpath, hostname, force_compliant)
 
-        generic4_11_rdu = do_run_each_ech_config(port, hostname, ech_configs) if sections.include?(Generic4_11.section)
+        generic_rdus = generic_targets.flat_map do |g|
+          next [do_run_each_ech_config(port, hostname, ech_configs)] if g == Generic4_11
 
-        rdus = do_run(port, hostname, ech_config, generic_targets) +
-               [generic4_11_rdu].compact +
+          do_run(port, hostname, ech_config, [g])
+        end
+
+        rdus = generic_rdus +
                [must9_rdu].compact +
                do_run(port, hostname, ech_config, must_targets)
         print_results(rdus, verbose)
       end
-      # rubocop: enable Metrics/AbcSize
 
       # @param port [Integer]
       # @param hostname [String]
@@ -304,7 +310,9 @@ module EchSpec
       end
 
       def generics
-        [Generic3_2_4_2_1, Generic5_1_6, Generic5_1_9, Generic5_1_10, Generic6_1_7_1, Generic6_1_7_4].map(&:spec_group)
+        groups = [Generic3_2_4_2_1].map(&:spec_group)
+        groups += [Generic4_11]
+        groups + [Generic5_1_6, Generic5_1_9, Generic5_1_10, Generic6_1_7_1, Generic6_1_7_4].map(&:spec_group)
       end
 
       def musts
@@ -318,7 +326,7 @@ module EchSpec
       end
 
       def sections
-        (spec_groups + [Generic4_11, Must9]).map(&:section)
+        (spec_groups + [Must9]).map(&:section)
       end
     end
   end
