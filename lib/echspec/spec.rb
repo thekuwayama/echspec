@@ -171,6 +171,7 @@ module EchSpec
         ech_config, must9_rdu = try_get_ech_config_to_offer(fpath, hostname, force_compliant)
 
         rdus = do_run(port, hostname, ech_config, generics) +
+               [do_run_each_ech_config(port, hostname, ech_configs)] +
                [must9_rdu].compact +
                do_run(port, hostname, ech_config, musts)
         print_results(rdus, verbose)
@@ -181,6 +182,7 @@ module EchSpec
       # @param hostname [String]
       # @param sections [Array<String>]
       # @param verbose [Boolean]
+      # rubocop: disable Metrics/AbcSize
       def run_only(fpath, port, hostname, sections, verbose)
         generic_targets = generics.filter { |g| sections.include?(g.section) }
         must_targets = musts.filter { |g| sections.include?(g.section) }
@@ -190,11 +192,15 @@ module EchSpec
         puts 'TLS Encrypted Client Hello Server'
         ech_config, must9_rdu = try_get_ech_config_to_offer(fpath, hostname, force_compliant)
 
+        generic4_11_rdu = do_run_each_ech_config(port, hostname, ech_configs) if sections.include?(Generic4_11.section)
+
         rdus = do_run(port, hostname, ech_config, generic_targets) +
+               [generic4_11_rdu].compact +
                [must9_rdu].compact +
                do_run(port, hostname, ech_config, must_targets)
         print_results(rdus, verbose)
       end
+      # rubocop: enable Metrics/AbcSize
 
       # @param port [Integer]
       # @param hostname [String]
@@ -211,6 +217,18 @@ module EchSpec
             ResultDescURL.new(result:, desc:, url:)
           end
         end
+      end
+
+      # @param port [Integer]
+      # @param hostname [String]
+      # @param ech_configs [ECHConfigList]
+      #
+      # @return [ResultDescURL]
+      def do_run_each_ech_config(port, hostname, ech_configs)
+        result = Generic4_11.validate_each_ech_config_and_cipher_suite(hostname, port, ech_configs)
+        desc = desc(Generic4_11.description, Generic4_11.section)
+        url = url(Generic4_11.section)
+        ResultDescURL.new(result:, desc:, url:)
       end
 
       # @param description [String]
@@ -300,7 +318,7 @@ module EchSpec
       end
 
       def sections
-        (spec_groups + [Must9]).map(&:section)
+        (spec_groups + [Generic4_11, Must9]).map(&:section)
       end
     end
   end
