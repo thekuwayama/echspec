@@ -16,11 +16,11 @@ module EchSpec
           '5.1-10',
           [
             SpecCase.new(
-              'accepts ECH and echoes the legacy_session_id of ClientHelloOuter, if EncodedClientHelloInner has an empty legacy_session_id.',
+              'accepts ECH and echoes the legacy_session_id of ClientHelloOuter, if EncodedClientHelloInner has an empty legacy_session_id in middlebox compatibility mode.',
               method(:validate_echo_outer_legacy_session_id)
             ),
             SpecCase.new(
-              'accepts ECH and echoes the empty legacy_session_id, if ClientHelloOuter has an empty legacy_session_id.',
+              'accepts ECH and echoes the empty legacy_session_id, if ClientHelloOuter has an empty legacy_session_id without middlebox compatibility mode.',
               method(:validate_echo_empty_legacy_session_id)
             )
           ]
