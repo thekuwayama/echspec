@@ -2,7 +2,11 @@ module EchSpec
   module Spec
     class Generic5_1_10 < WithSocket
       # Next, it makes a copy of the client_hello field and copies the
-      # legacy_session_id field from ClientHelloOuter.
+      # legacy_session_id field from ClientHelloOuter. It then looks for an
+      # "ech_outer_extensions" extension. If found, it replaces the extension
+      # with the corresponding sequence of extensions in the
+      # ClientHelloOuter. The server MUST abort the connection with an
+      # "illegal_parameter" alert if any of the following are true:
       #
       # https://datatracker.ietf.org/doc/html/rfc9849#section-5.1-10
 
@@ -39,6 +43,11 @@ module EchSpec
       # @return [EchSpec::Ok | Err]
       def do_validate_echo_outer_legacy_session_id(hostname, port, ech_config)
         with_socket(hostname, port) do |socket|
+          # In compatibility mode (see Appendix D.4), this field MUST be
+          # non-empty, so a client not offering a pre-TLS 1.3 session MUST
+          # generate a new 32-byte value.
+          #
+          # https://datatracker.ietf.org/doc/html/rfc8446#section-4.1.2
           transcript, key_schedule, ch = send_ch(socket, hostname, ech_config, OpenSSL::Random.random_bytes(32))
           sh, = transcript[TTTLS13::SH]
           return Err.new('ServerHello.legacy_session_id_echo did not match ClientHelloOuter.legacy_session_id', message_stack) \
@@ -64,6 +73,10 @@ module EchSpec
       # @return [EchSpec::Ok | Err]
       def do_validate_echo_empty_legacy_session_id(hostname, port, ech_config)
         with_socket(hostname, port) do |socket|
+          # Otherwise, it MUST be set as a zero-length vector (i.e., a
+          # zero-valued single byte length field).
+          #
+          # https://datatracker.ietf.org/doc/html/rfc8446#section-4.1.2
           transcript, key_schedule, = send_ch(socket, hostname, ech_config, '')
           sh, = transcript[TTTLS13::SH]
           return Err.new('ServerHello.legacy_session_id_echo was not empty', message_stack) \
