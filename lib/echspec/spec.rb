@@ -256,7 +256,7 @@ module EchSpec
       end
 
       def generics
-        [Generic3_2_4_2_1, Generic5_1_6, Generic5_1_9, Generic6_1_7_1, Generic6_1_7_4].map(&:spec_group)
+        [Generic3_2_4_2_1, Generic5_1_6, Generic5_1_9, Generic5_1_10, Generic6_1_7_1, Generic6_1_7_4].map(&:spec_group)
       end
 
       def musts
