@@ -168,9 +168,7 @@ module EchSpec
       def run(fpath, port, hostname, force_compliant, verbose)
         TTTLS13::Logging.logger.level = Logger::WARN
         puts 'TLS Encrypted Client Hello Server'
-        ech_configs = try_get_ech_configs(fpath, hostname)
-        must9_rdu = validate_compliant_ech_configs(ech_configs) if force_compliant
-        ech_config = force_compliant ? ech_configs.compliant_ech_config : ech_configs.preferred_ech_config
+        ech_config, must9_rdu = try_get_ech_config_to_offer(fpath, hostname, force_compliant)
 
         rdus = do_run(port, hostname, ech_config, generics) +
                [must9_rdu].compact +
@@ -190,9 +188,7 @@ module EchSpec
 
         TTTLS13::Logging.logger.level = Logger::WARN
         puts 'TLS Encrypted Client Hello Server'
-        ech_configs = try_get_ech_configs(fpath, hostname)
-        must9_rdu = validate_compliant_ech_configs(ech_configs) if force_compliant
-        ech_config = force_compliant ? ech_configs.compliant_ech_config : ech_configs.preferred_ech_config
+        ech_config, must9_rdu = try_get_ech_config_to_offer(fpath, hostname, force_compliant)
 
         rdus = do_run(port, hostname, ech_config, generic_targets) +
                [must9_rdu].compact +
@@ -230,6 +226,23 @@ module EchSpec
       # @return [String]
       def url(section)
         "https://datatracker.ietf.org/doc/html/rfc9849#section-#{section}"
+      end
+
+      # @param fpath [String | NilClass]
+      # @param hostname [String]
+      # @param force_compliant [Boolean]
+      #
+      # @return [ECHConfig]
+      # @return [ResultDescURL | NilClass]
+      def try_get_ech_config_to_offer(fpath, hostname, force_compliant)
+        # from the PEM file, or the HTTPS resource record of hostname
+        ech_configs = try_get_ech_configs(fpath, hostname)
+        # https://datatracker.ietf.org/doc/html/rfc9849#section-9
+        must9_rdu = validate_compliant_ech_configs(ech_configs) if force_compliant
+        # https://datatracker.ietf.org/doc/html/rfc9849#section-4-11
+        ech_config = force_compliant ? ech_configs.compliant_ech_config : ech_configs.preferred_ech_config
+
+        [ech_config, must9_rdu]
       end
 
       # @param fpath [String | NilClass]
