@@ -69,11 +69,11 @@ RSpec.describe EchSpec::Spec::Must9 do
     end
 
     it 'returns Ok, if ECHConfigs include the compliant ECHConfig' do
-      expect(EchSpec::Spec::Must9.validate_compliant_ech_configs(EchSpec::ECHConfigList.new([non_compliant_kem, compliant]))).to be_a EchSpec::Ok
+      expect(EchSpec::Spec::Must9.validate_compliant_ech_configs(ECHConfigList.new([non_compliant_kem, compliant]))).to be_a EchSpec::Ok
     end
 
     it 'returns Err, if ECHConfigs do not include the compliant ECHConfig' do
-      result = EchSpec::Spec::Must9.validate_compliant_ech_configs(EchSpec::ECHConfigList.new([non_compliant_kem]))
+      result = EchSpec::Spec::Must9.validate_compliant_ech_configs(ECHConfigList.new([non_compliant_kem]))
       expect(result).to be_a EchSpec::Err
       expect(result.details).to eq 'ECHConfigs does NOT include HPKE cipher suite: KEM: DHKEM(X25519, HKDF-SHA256), KDF: HKDF-SHA256 and AEAD: AES-128-GCM.'
     end

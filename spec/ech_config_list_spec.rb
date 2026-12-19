@@ -1,6 +1,8 @@
 require_relative 'spec_helper'
 
-RSpec.describe EchSpec::ECHConfigList do
+using EchSpec::Refinements
+
+RSpec.describe ECHConfigList do
   let(:public_key) do
     OpenSSL::PKey.generate_key('X25519').raw_public_key
   end
@@ -23,25 +25,25 @@ RSpec.describe EchSpec::ECHConfigList do
 
   context 'compliant_ech_config' do
     it 'returns the compliant ECHConfig' do
-      expect(EchSpec::ECHConfigList.new([non_compliant_kem, compliant]).compliant_ech_config).to be compliant
+      expect(ECHConfigList.new([non_compliant_kem, compliant]).compliant_ech_config).to be compliant
     end
 
     it 'returns nil, if KEM is not DHKEM(X25519, HKDF-SHA256)' do
-      expect(EchSpec::ECHConfigList.new([non_compliant_kem]).compliant_ech_config).to be_nil
+      expect(ECHConfigList.new([non_compliant_kem]).compliant_ech_config).to be_nil
     end
 
     it 'returns nil, if KDF is not HKDF-SHA256' do
-      expect(EchSpec::ECHConfigList.new([non_compliant_kdf]).compliant_ech_config).to be_nil
+      expect(ECHConfigList.new([non_compliant_kdf]).compliant_ech_config).to be_nil
     end
 
     it 'returns nil, if AEAD is not AES-128-GCM' do
-      expect(EchSpec::ECHConfigList.new([non_compliant_aead]).compliant_ech_config).to be_nil
+      expect(ECHConfigList.new([non_compliant_aead]).compliant_ech_config).to be_nil
     end
   end
 
   context 'preferred_ech_config' do
     it 'returns the first ECHConfig' do
-      expect(EchSpec::ECHConfigList.new([non_compliant_kem, compliant]).preferred_ech_config).to be non_compliant_kem
+      expect(ECHConfigList.new([non_compliant_kem, compliant]).preferred_ech_config).to be non_compliant_kem
     end
   end
 end
