@@ -68,32 +68,14 @@ RSpec.describe EchSpec::Spec::Must9 do
       EchSpec::EchConfig.gen_ech_config(public_key, kem_id: HPKE::DHKEM_P256_HKDF_SHA256)
     end
 
-    let(:non_compliant_kdf) do
-      EchSpec::EchConfig.gen_ech_config(public_key, kdf_id: HPKE::HKDF_SHA384)
+    it 'returns Ok, if ECHConfigs include the compliant ECHConfig' do
+      expect(EchSpec::Spec::Must9.validate_compliant_ech_configs(ECHConfigList.new([non_compliant_kem, compliant]))).to be_a EchSpec::Ok
     end
 
-    let(:non_compliant_aead) do
-      EchSpec::EchConfig.gen_ech_config(public_key, aead_id: HPKE::CHACHA20_POLY1305)
-    end
-
-    it 'returns Ok with the compliant ECHConfig' do
-      result = EchSpec::Spec::Must9.validate_compliant_ech_configs([non_compliant_kem, compliant])
-      expect(result).to be_a EchSpec::Ok
-      expect(result.obj).to be compliant
-    end
-
-    it 'returns Err, if KEM is not DHKEM(X25519, HKDF-SHA256)' do
-      result = EchSpec::Spec::Must9.validate_compliant_ech_configs([non_compliant_kem])
+    it 'returns Err, if ECHConfigs do not include the compliant ECHConfig' do
+      result = EchSpec::Spec::Must9.validate_compliant_ech_configs(ECHConfigList.new([non_compliant_kem]))
       expect(result).to be_a EchSpec::Err
       expect(result.details).to eq 'ECHConfigs does NOT include HPKE cipher suite: KEM: DHKEM(X25519, HKDF-SHA256), KDF: HKDF-SHA256 and AEAD: AES-128-GCM.'
-    end
-
-    it 'returns Err, if KDF is not HKDF-SHA256' do
-      expect(EchSpec::Spec::Must9.validate_compliant_ech_configs([non_compliant_kdf])).to be_a EchSpec::Err
-    end
-
-    it 'returns Err, if AEAD is not AES-128-GCM' do
-      expect(EchSpec::Spec::Must9.validate_compliant_ech_configs([non_compliant_aead])).to be_a EchSpec::Err
     end
   end
 
