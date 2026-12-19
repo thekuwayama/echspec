@@ -1,4 +1,6 @@
 module EchSpec
+  using Refinements
+
   class CLI
     class Resolve
       include EchConfigPrinter
@@ -15,7 +17,7 @@ module EchSpec
 
         case result
         in Ok(ech_configs)
-          print_ech_configs(ech_configs)
+          print_ech_configs(ech_configs.to_a)
         in Err(details, _)
           warn "** #{details}"
           exit 1

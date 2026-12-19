@@ -22,17 +22,10 @@ module EchSpec
         #
         # @return [EchSpec::Ok<ECHConfigList> | Err]
         def try_get_ech_configs(fpath, hostname)
-          result = if fpath.nil?
-                     resolve_ech_configs(hostname)
-                   else
-                     parse_pem(File.open(fpath).read)
-                   end
-
-          case result
-          in Ok(ech_configs)
-            Ok.new(ECHConfigList.new(ech_configs))
-          in Err
-            result
+          if fpath.nil?
+            resolve_ech_configs(hostname)
+          else
+            parse_pem(File.open(fpath).read)
           end
         end
 
@@ -47,7 +40,7 @@ module EchSpec
 
         # @param hostname [String]
         #
-        # @return [EchSpec::Ok<Array<ECHConfig>> | Err]
+        # @return [EchSpec::Ok<ECHConfigList> | Err]
         def resolve_ech_configs(hostname)
           begin
             rr = Resolv::DNS.new.getresource(
@@ -66,12 +59,12 @@ module EchSpec
           return Err.new('Failed to parse ECHConfig on HTTPS resource record.', nil) \
             unless octet.length >= 2 && octet.length == octet.slice(0, 2).unpack1('n') + 2
 
-          Ok.new(ECHConfig.decode_vectors(octet.slice(2..)))
+          Ok.new(ECHConfigList.new(ECHConfig.decode_vectors(octet.slice(2..))))
         end
 
         # @param hostname [String]
         #
-        # @return [EchSpec::Ok<Array<ECHConfig>> | Err]
+        # @return [EchSpec::Ok<ECHConfigList> | Err]
         def well_known_origin_svcb(hostname)
           res = fetch_well_known(hostname)
           body = case res
@@ -137,7 +130,7 @@ module EchSpec
             ECHConfig.decode_vectors(octet.slice(2..))
           end
 
-          Ok.new(ech_configs)
+          Ok.new(ECHConfigList.new(ech_configs))
         rescue StandardError => e
           Err.new(e.message, nil)
         end
@@ -146,7 +139,7 @@ module EchSpec
 
         # @param pem [String]
         #
-        # @return [EchSpec::Ok<Array<ECHConfig>> | Err]
+        # @return [EchSpec::Ok<ECHConfigList> | Err]
         def parse_pem(pem)
           s = pem.scan(/-----BEGIN ECHCONFIG-----(.*)-----END ECHCONFIG-----/m)
                  .first
@@ -157,7 +150,7 @@ module EchSpec
             unless b.length >= 2 && b.length == b.slice(0, 2).unpack1('n') + 2
 
           ech_configs = ECHConfig.decode_vectors(b.slice(2..))
-          Ok.new(ech_configs)
+          Ok.new(ECHConfigList.new(ech_configs))
         rescue StandardError
           # https://datatracker.ietf.org/doc/html/rfc9934#section-3
           example = <<~PEM
