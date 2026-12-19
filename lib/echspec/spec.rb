@@ -233,7 +233,7 @@ module EchSpec
       # @param force_compliant [Boolean]
       #
       # @return [ECHConfig]
-      # @return [ResultDescURL | NilClass]
+      # @return [ResultDescURL | NilClass] nil if not force_compliant
       def try_get_ech_config_to_offer(fpath, hostname, force_compliant)
         # from the PEM file, or the HTTPS resource record of hostname
         ech_configs = try_get_ech_configs(fpath, hostname)
