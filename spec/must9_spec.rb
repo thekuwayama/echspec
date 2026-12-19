@@ -1,5 +1,7 @@
 require_relative 'spec_helper'
 
+using EchSpec::Refinements
+
 RSpec.describe EchSpec::Spec::Must9 do
   let(:public_key) do
     OpenSSL::PKey.generate_key('X25519').raw_public_key
@@ -103,7 +105,7 @@ RSpec.describe EchSpec::Spec::Must9 do
     it 'returns Ok, if the origin-svcb well-known resource has ech SvcParams' do
       result = EchSpec::Spec::Must9.parse_origin_svcb(body_with_ech)
       expect(result).to be_a EchSpec::Ok
-      expect(result.obj.length).to eq 1
+      expect(result.obj.to_a.length).to eq 1
     end
 
     it 'returns Err, if the length of ECHConfigList mismatches' do
