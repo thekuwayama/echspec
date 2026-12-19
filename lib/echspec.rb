@@ -8,6 +8,7 @@ require 'timeout'
 require 'tttls1.3'
 
 require_relative 'echspec/version'
+require_relative 'echspec/hpke'
 require_relative 'echspec/utils'
 require_relative 'echspec/log'
 require_relative 'echspec/error'
