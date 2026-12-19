@@ -40,7 +40,7 @@ module EchSpec
       #
       # @return [EchSpec::Ok | Err]
       def self.validate_multiple_outer_extensions(hostname, port, ech_config)
-        Generic5_1_6.new.do_validate_multiple_outer_extensions(hostname, port, ech_config, TTTLS13::Ech)
+        Generic5_1_6.new.do_validate_multiple_outer_extensions(hostname, port, ech_config, TTTLS13::ECH)
       end
 
       # C: signature_algorithms, E: supported_groups, F: key_share
@@ -53,13 +53,13 @@ module EchSpec
       #
       # @return [EchSpec::Ok | Err]
       def self.validate_not_contiguous_outer_extensions(hostname, port, ech_config)
-        Generic5_1_6.new.do_validate_multiple_outer_extensions(hostname, port, ech_config, NotContiguousEch)
+        Generic5_1_6.new.do_validate_multiple_outer_extensions(hostname, port, ech_config, NotContiguousECH)
       end
 
       # @param hostname [String]
       # @param port [Integer]
       # @param ech_config [ECHConfig]
-      # @param ech [TTTLS13::Ech]
+      # @param ech [TTTLS13::ECH]
       #
       # @return [EchSpec::Ok | Err]
       def do_validate_multiple_outer_extensions(hostname, port, ech_config, ech)
@@ -154,25 +154,30 @@ module EchSpec
         end
       end
 
-      class NotContiguousEch < TTTLS13::Ech
-        # rubocop: disable Metrics/ParameterLists
-        def self.new_ch_outer_aad(inner,
-                                  cipher_suite,
-                                  config_id,
-                                  enc,
-                                  payload_len,
-                                  server_name)
-          aad = super
-          # signature_algorithms is between supported_groups and key_share in ClientHelloOuter
-          not_contiguous = [
-            TTTLS13::Message::ExtensionType::SUPPORTED_GROUPS,
-            TTTLS13::Message::ExtensionType::SIGNATURE_ALGORITHMS,
-            TTTLS13::Message::ExtensionType::KEY_SHARE
-          ]
-          not_contiguous.map { |t| aad.extensions.delete(t) }.each { |ex| aad.extensions << ex }
-          aad
-        end
-        # rubocop: enable Metrics/ParameterLists
+      NotContiguousECH = TTTLS13::ECH.dup
+      module NotContiguousECH
+        singleton_class.prepend(
+          Module.new do
+            # rubocop: disable Metrics/ParameterLists
+            def new_ch_outer_aad(inner,
+                                 cipher_suite,
+                                 config_id,
+                                 enc,
+                                 payload_len,
+                                 server_name)
+              aad = super
+              # signature_algorithms is between supported_groups and key_share in ClientHelloOuter
+              not_contiguous = [
+                TTTLS13::Message::ExtensionType::SUPPORTED_GROUPS,
+                TTTLS13::Message::ExtensionType::SIGNATURE_ALGORITHMS,
+                TTTLS13::Message::ExtensionType::KEY_SHARE
+              ]
+              not_contiguous.map { |t| aad.extensions.delete(t) }.each { |ex| aad.extensions << ex }
+              aad
+            end
+            # rubocop: enable Metrics/ParameterLists
+          end
+        )
       end
     end
   end

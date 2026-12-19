@@ -59,8 +59,8 @@ module EchSpec
           legacy_compression_methods: inner1.legacy_compression_methods,
           extensions: new_exs
         )
-        ech_state.ctx.increment_seq # invalidly increment of the sequence number
-        ch, inner = TTTLS13::Ech.offer_new_ech(inner, ech_state)
+        ech_state.ctx.seal('', "\x00") # invalidly increment of the sequence number
+        ch, inner = TTTLS13::ECH.offer_new_ech(inner, ech_state)
         conn.send_record(
           TTTLS13::Message::Record.new(
             type: TTTLS13::Message::ContentType::HANDSHAKE,

@@ -73,7 +73,7 @@ module EchSpec
         )
 
         selector = proc { |x| TLS13Client.select_ech_hpke_cipher_suite(x) }
-        ch, inner, = DifferentSupportedVersionsEch.offer_ech(inner, ech_config, selector)
+        ch, inner, = DifferentSupportedVersionsECH.offer_ech(inner, ech_config, selector)
         conn.send_record(
           TTTLS13::Message::Record.new(
             type: TTTLS13::Message::ContentType::HANDSHAKE,
@@ -112,34 +112,39 @@ module EchSpec
       # rubocop: enable Metrics/AbcSize
       # rubocop: enable Metrics/MethodLength
 
-      class DifferentSupportedVersionsEch < TTTLS13::Ech
-        # rubocop: disable Metrics/ParameterLists
-        def self.new_ch_outer_aad(inner,
-                                  cipher_suite,
-                                  config_id,
-                                  enc,
-                                  payload_len,
-                                  server_name)
-          aad = super
-          # ClientHelloOuter offers TLS 1.2 and TLS 1.3
-          TTTLS13::Message::ClientHello.new(
-            legacy_version: aad.legacy_version,
-            legacy_session_id: aad.legacy_session_id,
-            cipher_suites: aad.cipher_suites,
-            legacy_compression_methods: aad.legacy_compression_methods,
-            extensions: aad.extensions.merge(
-              TTTLS13::Message::ExtensionType::SUPPORTED_VERSIONS => \
-                TTTLS13::Message::Extension::SupportedVersions.new(
-                  msg_type: TTTLS13::Message::HandshakeType::CLIENT_HELLO,
-                  versions: [
-                    TTTLS13::Message::ProtocolVersion::TLS_1_3,
-                    TTTLS13::Message::ProtocolVersion::TLS_1_2
-                  ]
+      DifferentSupportedVersionsECH = TTTLS13::ECH.dup
+      module DifferentSupportedVersionsECH
+        singleton_class.prepend(
+          Module.new do
+            # rubocop: disable Metrics/ParameterLists
+            def new_ch_outer_aad(inner,
+                                 cipher_suite,
+                                 config_id,
+                                 enc,
+                                 payload_len,
+                                 server_name)
+              aad = super
+              # ClientHelloOuter offers TLS 1.2 and TLS 1.3
+              TTTLS13::Message::ClientHello.new(
+                legacy_version: aad.legacy_version,
+                legacy_session_id: aad.legacy_session_id,
+                cipher_suites: aad.cipher_suites,
+                legacy_compression_methods: aad.legacy_compression_methods,
+                extensions: aad.extensions.merge(
+                  TTTLS13::Message::ExtensionType::SUPPORTED_VERSIONS => \
+                    TTTLS13::Message::Extension::SupportedVersions.new(
+                      msg_type: TTTLS13::Message::HandshakeType::CLIENT_HELLO,
+                      versions: [
+                        TTTLS13::Message::ProtocolVersion::TLS_1_3,
+                        TTTLS13::Message::ProtocolVersion::TLS_1_2
+                      ]
+                    )
                 )
-            )
-          )
-        end
-        # rubocop: enable Metrics/ParameterLists
+              )
+            end
+            # rubocop: enable Metrics/ParameterLists
+          end
+        )
       end
     end
   end

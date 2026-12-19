@@ -138,7 +138,7 @@ module EchSpec
         )
         stack << inner
 
-        ch = TTTLS13::Ech.new_greased_ch(inner, TTTLS13::Ech.new_grease_ech)
+        ch = TTTLS13::ECH.new_greased_ch(inner, TTTLS13::ECH.new_grease_ech)
         conn.send_record(
           TTTLS13::Message::Record.new(
             type: TTTLS13::Message::ContentType::HANDSHAKE,
@@ -199,7 +199,7 @@ module EchSpec
       # @return [TTTLS13::Message::ClientHello] ClientHelloInner
       # @return [TTTLS13::Message::ClientHello]
       # @return [TTTLS13::Message::ServerHello] HelloRetryRequest
-      # @return [TTTLS13::EchState]
+      # @return [TTTLS13::ECH::State]
       def recv_hrr(socket, hostname, ech_config, stack)
         # send 1st ClientHello
         conn = TLS13Client::Connection.new(socket, :client)
@@ -220,7 +220,7 @@ module EchSpec
         stack << inner
 
         selector = proc { |x| TLS13Client.select_ech_hpke_cipher_suite(x) }
-        ch, _inner, ech_state = TTTLS13::Ech.offer_ech(inner, ech_config, selector)
+        ch, _inner, ech_state = TTTLS13::ECH.offer_ech(inner, ech_config, selector)
         conn.send_record(
           TTTLS13::Message::Record.new(
             type: TTTLS13::Message::ContentType::HANDSHAKE,

@@ -42,7 +42,7 @@ module EchSpec
       # @return [EchSpec::Ok | Err]
       def do_validate_no_padding_encoded_ch_inner(hostname, port, ech_config)
         with_socket(hostname, port) do |socket|
-          transcript, key_schedule = send_ch_with_padding(socket, hostname, ech_config, NoPaddingEch)
+          transcript, key_schedule = send_ch_with_padding(socket, hostname, ech_config, NoPaddingECH)
           validate_handshake(transcript, key_schedule)
         end
       end
@@ -63,7 +63,7 @@ module EchSpec
       # @return [EchSpec::Ok | Err]
       def do_validate_long_padding_encoded_ch_inner(hostname, port, ech_config)
         with_socket(hostname, port) do |socket|
-          transcript, key_schedule = send_ch_with_padding(socket, hostname, ech_config, LongPaddingEch)
+          transcript, key_schedule = send_ch_with_padding(socket, hostname, ech_config, LongPaddingECH)
           validate_handshake(transcript, key_schedule)
         end
       end
@@ -130,20 +130,26 @@ module EchSpec
       # rubocop: enable Metrics/AbcSize
       # rubocop: enable Metrics/MethodLength
 
-      class NoPaddingEch < TTTLS13::Ech
-        # @param s [String]
-        # @param _server_name_length [Integer]
-        # @param _maximum_name_length [Integer]
-        #
-        # @return [String]
-        def self.padding_encoded_ch_inner(s,
-                                          _server_name_length,
-                                          _maximum_name_length)
-          s # EncodedClientHelloInner is not padded
-        end
+      NoPaddingECH = TTTLS13::ECH.dup
+      module NoPaddingECH
+        singleton_class.prepend(
+          Module.new do
+            # @param s [String]
+            # @param _server_name_length [Integer]
+            # @param _maximum_name_length [Integer]
+            #
+            # @return [String]
+            def padding_encoded_ch_inner(s,
+                                         _server_name_length,
+                                         _maximum_name_length)
+              s # EncodedClientHelloInner is not padded
+            end
+          end
+        )
       end
 
-      class LongPaddingEch < TTTLS13::Ech
+      LongPaddingECH = TTTLS13::ECH.dup
+      module LongPaddingECH
         using TTTLS13::Refinements
 
         MAX_NAME_LEN = 255       # maximum_name_length (uint8) is at most 255
@@ -153,16 +159,20 @@ module EchSpec
         # the longest padding in the recommended padding scheme (Section 6.1.3)
         LONG_PADDING_LEN = MAX_NAME_LEN + SERVER_NAME_EXT_LEN + MAX_ROUND_UP_LEN
 
-        # @param s [String]
-        # @param _server_name_length [Integer]
-        # @param _maximum_name_length [Integer]
-        #
-        # @return [String]
-        def self.padding_encoded_ch_inner(s,
-                                          _server_name_length,
-                                          _maximum_name_length)
-          s + LONG_PADDING_LEN.zeros # EncodedClientHelloInner is padded with 295 zero bytes
-        end
+        singleton_class.prepend(
+          Module.new do
+            # @param s [String]
+            # @param _server_name_length [Integer]
+            # @param _maximum_name_length [Integer]
+            #
+            # @return [String]
+            def padding_encoded_ch_inner(s,
+                                         _server_name_length,
+                                         _maximum_name_length)
+              s + LONG_PADDING_LEN.zeros # EncodedClientHelloInner is padded with 295 zero bytes
+            end
+          end
+        )
       end
     end
   end

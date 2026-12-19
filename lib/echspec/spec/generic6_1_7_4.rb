@@ -149,7 +149,7 @@ module EchSpec
         )
 
         selector = proc { |x| TLS13Client.select_ech_hpke_cipher_suite(x) }
-        ch, inner, = DifferentKeyShareEch.offer_ech(inner, ech_config, selector)
+        ch, inner, = DifferentKeyShareECH.offer_ech(inner, ech_config, selector)
         conn.send_record(
           TTTLS13::Message::Record.new(
             type: TTTLS13::Message::ContentType::HANDSHAKE,
@@ -202,7 +202,7 @@ module EchSpec
         )
 
         selector = proc { |x| TLS13Client.select_ech_hpke_cipher_suite(x) }
-        ch, inner, = DifferentCipherSuitesEch.offer_ech(inner, ech_config, selector)
+        ch, inner, = DifferentCipherSuitesECH.offer_ech(inner, ech_config, selector)
         conn.send_record(
           TTTLS13::Message::Record.new(
             type: TTTLS13::Message::ContentType::HANDSHAKE,
@@ -256,7 +256,7 @@ module EchSpec
         )
 
         selector = proc { |x| TLS13Client.select_ech_hpke_cipher_suite(x) }
-        ch, inner, = DifferentAlpnEch.offer_ech(inner, ech_config, selector)
+        ch, inner, = DifferentAlpnECH.offer_ech(inner, ech_config, selector)
         conn.send_record(
           TTTLS13::Message::Record.new(
             type: TTTLS13::Message::ContentType::HANDSHAKE,
@@ -292,85 +292,100 @@ module EchSpec
       # rubocop: enable Metrics/AbcSize
       # rubocop: enable Metrics/MethodLength
 
-      class DifferentKeyShareEch < TTTLS13::Ech
-        # @param inner [TTTLS13::Message::ClientHello]
-        # @param maximum_name_length [Integer]
-        # @param _ [TTTLS13::Message::Extensions]
-        #
-        # @return [String] EncodedClientHelloInner
-        def self.encode_ch_inner(inner, maximum_name_length, _)
-          super(inner, maximum_name_length, inner.extensions)
-        end
+      DifferentKeyShareECH = TTTLS13::ECH.dup
+      module DifferentKeyShareECH
+        singleton_class.prepend(
+          Module.new do
+            # @param inner [TTTLS13::Message::ClientHello]
+            # @param maximum_name_length [Integer]
+            # @param _ [TTTLS13::Message::Extensions]
+            #
+            # @return [String] EncodedClientHelloInner
+            def encode_ch_inner(inner, maximum_name_length, _)
+              super(inner, maximum_name_length, inner.extensions)
+            end
 
-        # rubocop: disable Metrics/ParameterLists
-        def self.new_ch_outer_aad(inner,
-                                  cipher_suite,
-                                  config_id,
-                                  enc,
-                                  payload_len,
-                                  server_name)
-          aad = super
-          # ClientHelloOuter offers only X25519
-          groups = [TTTLS13::NamedGroup::X25519]
-          key_share, = TTTLS13::Message::Extension::KeyShare.gen_ch_key_share(groups)
-          TTTLS13::Message::ClientHello.new(
-            legacy_version: aad.legacy_version,
-            legacy_session_id: aad.legacy_session_id,
-            cipher_suites: aad.cipher_suites,
-            legacy_compression_methods: aad.legacy_compression_methods,
-            extensions: aad.extensions.merge(
-              TTTLS13::Message::ExtensionType::SUPPORTED_GROUPS => \
-                TTTLS13::Message::Extension::SupportedGroups.new(groups),
-              TTTLS13::Message::ExtensionType::KEY_SHARE => key_share
-            )
-          )
-        end
-        # rubocop: enable Metrics/ParameterLists
+            # rubocop: disable Metrics/ParameterLists
+            def new_ch_outer_aad(inner,
+                                 cipher_suite,
+                                 config_id,
+                                 enc,
+                                 payload_len,
+                                 server_name)
+              aad = super
+              # ClientHelloOuter offers only X25519
+              groups = [TTTLS13::NamedGroup::X25519]
+              key_share, = TTTLS13::Message::Extension::KeyShare.gen_ch_key_share(groups)
+              TTTLS13::Message::ClientHello.new(
+                legacy_version: aad.legacy_version,
+                legacy_session_id: aad.legacy_session_id,
+                cipher_suites: aad.cipher_suites,
+                legacy_compression_methods: aad.legacy_compression_methods,
+                extensions: aad.extensions.merge(
+                  TTTLS13::Message::ExtensionType::SUPPORTED_GROUPS => \
+                    TTTLS13::Message::Extension::SupportedGroups.new(groups),
+                  TTTLS13::Message::ExtensionType::KEY_SHARE => key_share
+                )
+              )
+            end
+            # rubocop: enable Metrics/ParameterLists
+          end
+        )
       end
 
-      class DifferentCipherSuitesEch < TTTLS13::Ech
-        # rubocop: disable Metrics/ParameterLists
-        def self.new_ch_outer_aad(inner,
-                                  cipher_suite,
-                                  config_id,
-                                  enc,
-                                  payload_len,
-                                  server_name)
-          aad = super
-          # ClientHelloOuter offers only TLS_AES_256_GCM_SHA384
-          TTTLS13::Message::ClientHello.new(
-            legacy_version: aad.legacy_version,
-            legacy_session_id: aad.legacy_session_id,
-            cipher_suites: TTTLS13::CipherSuites.new([TTTLS13::CipherSuite::TLS_AES_256_GCM_SHA384]),
-            legacy_compression_methods: aad.legacy_compression_methods,
-            extensions: aad.extensions
-          )
-        end
-        # rubocop: enable Metrics/ParameterLists
+      DifferentCipherSuitesECH = TTTLS13::ECH.dup
+      module DifferentCipherSuitesECH
+        singleton_class.prepend(
+          Module.new do
+            # rubocop: disable Metrics/ParameterLists
+            def new_ch_outer_aad(inner,
+                                 cipher_suite,
+                                 config_id,
+                                 enc,
+                                 payload_len,
+                                 server_name)
+              aad = super
+              # ClientHelloOuter offers only TLS_AES_256_GCM_SHA384
+              TTTLS13::Message::ClientHello.new(
+                legacy_version: aad.legacy_version,
+                legacy_session_id: aad.legacy_session_id,
+                cipher_suites: TTTLS13::CipherSuites.new([TTTLS13::CipherSuite::TLS_AES_256_GCM_SHA384]),
+                legacy_compression_methods: aad.legacy_compression_methods,
+                extensions: aad.extensions
+              )
+            end
+            # rubocop: enable Metrics/ParameterLists
+          end
+        )
       end
 
-      class DifferentAlpnEch < TTTLS13::Ech
-        # rubocop: disable Metrics/ParameterLists
-        def self.new_ch_outer_aad(inner,
-                                  cipher_suite,
-                                  config_id,
-                                  enc,
-                                  payload_len,
-                                  server_name)
-          aad = super
-          # ClientHelloOuter offers only h2
-          TTTLS13::Message::ClientHello.new(
-            legacy_version: aad.legacy_version,
-            legacy_session_id: aad.legacy_session_id,
-            cipher_suites: aad.cipher_suites,
-            legacy_compression_methods: aad.legacy_compression_methods,
-            extensions: aad.extensions.merge(
-              TTTLS13::Message::ExtensionType::APPLICATION_LAYER_PROTOCOL_NEGOTIATION => \
-                TTTLS13::Message::Extension::Alpn.new(['h2'])
-            )
-          )
-        end
-        # rubocop: enable Metrics/ParameterLists
+      DifferentAlpnECH = TTTLS13::ECH.dup
+      module DifferentAlpnECH
+        singleton_class.prepend(
+          Module.new do
+            # rubocop: disable Metrics/ParameterLists
+            def new_ch_outer_aad(inner,
+                                 cipher_suite,
+                                 config_id,
+                                 enc,
+                                 payload_len,
+                                 server_name)
+              aad = super
+              # ClientHelloOuter offers only h2
+              TTTLS13::Message::ClientHello.new(
+                legacy_version: aad.legacy_version,
+                legacy_session_id: aad.legacy_session_id,
+                cipher_suites: aad.cipher_suites,
+                legacy_compression_methods: aad.legacy_compression_methods,
+                extensions: aad.extensions.merge(
+                  TTTLS13::Message::ExtensionType::APPLICATION_LAYER_PROTOCOL_NEGOTIATION => \
+                    TTTLS13::Message::Extension::Alpn.new(['h2'])
+                )
+              )
+            end
+            # rubocop: enable Metrics/ParameterLists
+          end
+        )
       end
     end
     # rubocop: enable Metrics/ClassLength

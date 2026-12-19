@@ -1,10 +1,10 @@
 require_relative 'spec_helper'
 
-RSpec.describe EchSpec::Spec::Must5_1_9::NonzeroPaddingEch do
+RSpec.describe EchSpec::Spec::Must5_1_9::NonzeroPaddingECH do
   context 'padding_encoded_ch_inner' do
     def padding(len)
       s = 'a' * len
-      padded = EchSpec::Spec::Must5_1_9::NonzeroPaddingEch.padding_encoded_ch_inner(s, 11, 11)
+      padded = EchSpec::Spec::Must5_1_9::NonzeroPaddingECH.padding_encoded_ch_inner(s, 11, 11)
       expect(padded).to start_with s
       padded[len..]
     end
@@ -16,8 +16,8 @@ RSpec.describe EchSpec::Spec::Must5_1_9::NonzeroPaddingEch do
       end
     end
 
-    it 'pads 32 bytes with non-zero values, if TTTLS13::Ech does not pad' do
-      expect(TTTLS13::Ech.padding_encoded_ch_inner('a' * 32, 11, 11).length).to eq 32
+    it 'pads 32 bytes with non-zero values, if TTTLS13::ECH does not pad' do
+      expect(TTTLS13::ECH.padding_encoded_ch_inner('a' * 32, 11, 11).length).to eq 32
       expect(padding(32)).to eq "\x11" * 32
     end
   end

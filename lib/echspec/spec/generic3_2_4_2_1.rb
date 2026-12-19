@@ -97,7 +97,7 @@ module EchSpec
         )
 
         selector = proc { |x| TLS13Client.select_ech_hpke_cipher_suite(x) }
-        ch, inner, = TTTLS13::Ech.offer_ech(inner, ech_config, selector)
+        ch, inner, = TTTLS13::ECH.offer_ech(inner, ech_config, selector)
         conn.send_record(
           TTTLS13::Message::Record.new(
             type: TTTLS13::Message::ContentType::HANDSHAKE,
@@ -161,7 +161,7 @@ module EchSpec
           legacy_compression_methods: inner1.legacy_compression_methods,
           extensions: new_exs
         )
-        ch, inner2 = TTTLS13::Ech.offer_new_ech(inner2, ech_state)
+        ch, inner2 = TTTLS13::ECH.offer_new_ech(inner2, ech_state)
         conn.send_record(
           TTTLS13::Message::Record.new(
             type: TTTLS13::Message::ContentType::HANDSHAKE,
