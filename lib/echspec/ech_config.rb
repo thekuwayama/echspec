@@ -28,7 +28,7 @@ module EchSpec
           ),
           maximum_name_length,
           hostname.b,
-          ECHConfig::ECHConfigContents::Extensions.new('')
+          ECHConfig::ECHConfigContents::Extensions.new([])
         )
       )
     end
