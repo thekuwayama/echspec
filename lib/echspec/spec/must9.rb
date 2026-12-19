@@ -1,4 +1,6 @@
 module EchSpec
+  using Refinements
+
   module Spec
     class Must9
       # In the absence of an application profile standard specifying
@@ -13,8 +15,6 @@ module EchSpec
       @section = '9'
       @description = 'MUST implement the following HPKE cipher suite: KEM: DHKEM(X25519, HKDF-SHA256), KDF: HKDF-SHA256 and AEAD: AES-128-GCM.'
       class << self
-        using Refinements
-
         attr_reader :description, :section
 
         # @param fpath [String | NilClass]
