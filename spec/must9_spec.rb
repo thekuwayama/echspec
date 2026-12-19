@@ -67,7 +67,7 @@ RSpec.describe EchSpec::Spec::Must9 do
     end
 
     let(:non_compliant_kem) do
-      EchSpec::EchConfig.gen_ech_config(public_key, kem_id: HPKE::DHKEM_P256_HKDF_SHA256)
+      EchSpec::EchConfig.gen_ech_config(public_key, kem_id: EchSpec::HPKE::DHKEM_P256_HKDF_SHA256)
     end
 
     it 'returns Ok, if ECHConfigs include the compliant ECHConfig' do

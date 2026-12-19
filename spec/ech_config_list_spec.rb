@@ -12,15 +12,15 @@ RSpec.describe ECHConfigList do
   end
 
   let(:non_compliant_kem) do
-    EchSpec::EchConfig.gen_ech_config(public_key, kem_id: HPKE::DHKEM_P256_HKDF_SHA256)
+    EchSpec::EchConfig.gen_ech_config(public_key, kem_id: EchSpec::HPKE::DHKEM_P256_HKDF_SHA256)
   end
 
   let(:non_compliant_kdf) do
-    EchSpec::EchConfig.gen_ech_config(public_key, kdf_id: HPKE::HKDF_SHA384)
+    EchSpec::EchConfig.gen_ech_config(public_key, kdf_id: EchSpec::HPKE::HKDF_SHA384)
   end
 
   let(:non_compliant_aead) do
-    EchSpec::EchConfig.gen_ech_config(public_key, aead_id: HPKE::CHACHA20_POLY1305)
+    EchSpec::EchConfig.gen_ech_config(public_key, aead_id: EchSpec::HPKE::CHACHA20_POLY1305)
   end
 
   context 'to_a' do
