@@ -15,25 +15,6 @@ module EchSpec
         attr_reader :description, :section
       end
 
-      # https://datatracker.ietf.org/doc/html/rfc9180#section-7
-      SUPPORTED_KEMS = {
-        HPKE::DHKEM_P256_HKDF_SHA256 => 'DHKEM(P-256, HKDF-SHA256)',
-        HPKE::DHKEM_P384_HKDF_SHA384 => 'DHKEM(P-384, HKDF-SHA384)',
-        HPKE::DHKEM_P521_HKDF_SHA512 => 'DHKEM(P-521, HKDF-SHA512)',
-        HPKE::DHKEM_X25519_HKDF_SHA256 => 'DHKEM(X25519, HKDF-SHA256)',
-        HPKE::DHKEM_X448_HKDF_SHA512 => 'DHKEM(X448, HKDF-SHA512)'
-      }.freeze
-      SUPPORTED_KDFS = {
-        HPKE::HKDF_SHA256 => 'HKDF-SHA256',
-        HPKE::HKDF_SHA384 => 'HKDF-SHA384',
-        HPKE::HKDF_SHA512 => 'HKDF-SHA512'
-      }.freeze
-      SUPPORTED_AEADS = {
-        HPKE::AES_128_GCM => 'AES-128-GCM',
-        HPKE::AES_256_GCM => 'AES-256-GCM',
-        HPKE::CHACHA20_POLY1305 => 'ChaCha20Poly1305'
-      }.freeze
-
       # @param ech_configs [ECHConfigList]
       #
       # @return [EchSpec::SpecGroup]
@@ -42,11 +23,11 @@ module EchSpec
       # rubocop: disable Metrics/PerceivedComplexity
       def self.build_spec_group(ech_configs)
         supported_ech_configs = ech_configs.to_a.filter do |c|
-          c.version == "\xfe\x0d".b && SUPPORTED_KEMS.key?(c.echconfig_contents.key_config.kem_id.uint16)
+          c.version == "\xfe\x0d".b && HPKE::SUPPORTED_KEMS.key?(c.echconfig_contents.key_config.kem_id.uint16)
         end
         pairs = supported_ech_configs.flat_map do |c|
           supported_cipher_suites = c.echconfig_contents.key_config.cipher_suites.filter do |cs|
-            SUPPORTED_KDFS.key?(cs.kdf_id.uint16) && SUPPORTED_AEADS.key?(cs.aead_id.uint16)
+            HPKE::SUPPORTED_KDFS.key?(cs.kdf_id.uint16) && HPKE::SUPPORTED_AEADS.key?(cs.aead_id.uint16)
           end
           supported_cipher_suites.map { |cs| [c, cs] }
         end
@@ -60,9 +41,9 @@ module EchSpec
           desc = format(
             'accepts ECH and completes the handshake with ECHConfig (config_id: %<config_id>d, KEM: %<kem>s) and HpkeSymmetricCipherSuite (KDF: %<kdf>s, AEAD: %<aead>s).',
             config_id: key_config.config_id,
-            kem: SUPPORTED_KEMS[key_config.kem_id.uint16],
-            kdf: SUPPORTED_KDFS[cipher_suite.kdf_id.uint16],
-            aead: SUPPORTED_AEADS[cipher_suite.aead_id.uint16]
+            kem: HPKE::SUPPORTED_KEMS[key_config.kem_id.uint16],
+            kdf: HPKE::SUPPORTED_KDFS[cipher_suite.kdf_id.uint16],
+            aead: HPKE::SUPPORTED_AEADS[cipher_suite.aead_id.uint16]
           )
           SpecCase.new(
             desc,
