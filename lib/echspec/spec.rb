@@ -173,7 +173,7 @@ module EchSpec
         ech_config, must9_rdu = try_select_ech_config_to_offer(ech_configs, force_compliant)
 
         generic_rdus = generics.flat_map do |g|
-          next [do_run_ech_config_list(port, hostname, ech_configs)] if g == Generic4_11
+          next do_run(port, hostname, ech_config, [Generic4_11.build_spec_group(ech_configs)]) if g == Generic4_11
 
           do_run(port, hostname, ech_config, [g])
         end
@@ -201,7 +201,7 @@ module EchSpec
         ech_config, must9_rdu = try_select_ech_config_to_offer(ech_configs, force_compliant)
 
         generic_rdus = generic_targets.flat_map do |g|
-          next [do_run_ech_config_list(port, hostname, ech_configs)] if g == Generic4_11
+          next do_run(port, hostname, ech_config, [Generic4_11.build_spec_group(ech_configs)]) if g == Generic4_11
 
           do_run(port, hostname, ech_config, [g])
         end
@@ -227,18 +227,6 @@ module EchSpec
             ResultDescURL.new(result:, desc:, url:)
           end
         end
-      end
-
-      # @param port [Integer]
-      # @param hostname [String]
-      # @param ech_configs [ECHConfigList]
-      #
-      # @return [ResultDescURL]
-      def do_run_ech_config_list(port, hostname, ech_configs)
-        result = Generic4_11.validate_each_ech_config_and_cipher_suite(hostname, port, ech_configs)
-        desc = desc(Generic4_11.description, Generic4_11.section)
-        url = url(Generic4_11.section)
-        ResultDescURL.new(result:, desc:, url:)
       end
 
       # @param description [String]

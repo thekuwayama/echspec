@@ -1,4 +1,6 @@
 module EchSpec
+  using Refinements
+
   module Spec
     class Generic4_11 < WithSocket
       # The ECHConfigList structure contains one or more ECHConfig structures
@@ -13,49 +15,58 @@ module EchSpec
         attr_reader :description, :section
       end
 
-      SUPPORTED_KEM_IDS = [
-        HPKE::DHKEM_P256_HKDF_SHA256,
-        HPKE::DHKEM_P384_HKDF_SHA384,
-        HPKE::DHKEM_P521_HKDF_SHA512,
-        HPKE::DHKEM_X25519_HKDF_SHA256,
-        HPKE::DHKEM_X448_HKDF_SHA512
-      ].freeze
-      SUPPORTED_KDF_IDS = [HPKE::HKDF_SHA256, HPKE::HKDF_SHA384, HPKE::HKDF_SHA512].freeze
-      SUPPORTED_AEAD_IDS = [HPKE::AES_128_GCM, HPKE::AES_256_GCM, HPKE::CHACHA20_POLY1305].freeze
+      # https://datatracker.ietf.org/doc/html/rfc9180#section-7
+      SUPPORTED_KEMS = {
+        HPKE::DHKEM_P256_HKDF_SHA256 => 'DHKEM(P-256, HKDF-SHA256)',
+        HPKE::DHKEM_P384_HKDF_SHA384 => 'DHKEM(P-384, HKDF-SHA384)',
+        HPKE::DHKEM_P521_HKDF_SHA512 => 'DHKEM(P-521, HKDF-SHA512)',
+        HPKE::DHKEM_X25519_HKDF_SHA256 => 'DHKEM(X25519, HKDF-SHA256)',
+        HPKE::DHKEM_X448_HKDF_SHA512 => 'DHKEM(X448, HKDF-SHA512)'
+      }.freeze
+      SUPPORTED_KDFS = {
+        HPKE::HKDF_SHA256 => 'HKDF-SHA256',
+        HPKE::HKDF_SHA384 => 'HKDF-SHA384',
+        HPKE::HKDF_SHA512 => 'HKDF-SHA512'
+      }.freeze
+      SUPPORTED_AEADS = {
+        HPKE::AES_128_GCM => 'AES-128-GCM',
+        HPKE::AES_256_GCM => 'AES-256-GCM',
+        HPKE::CHACHA20_POLY1305 => 'ChaCha20Poly1305'
+      }.freeze
 
-      # @param hostname [String]
-      # @param port [Integer]
       # @param ech_configs [ECHConfigList]
       #
-      # @return [EchSpec::Ok | Err]
+      # @return [EchSpec::SpecGroup]
       # rubocop: disable Metrics/AbcSize
       # rubocop: disable Metrics/CyclomaticComplexity
       # rubocop: disable Metrics/PerceivedComplexity
-      def self.validate_each_ech_config_and_cipher_suite(hostname, port, ech_configs)
-        pairs = ech_configs.filter { |c| c.version == "\xfe\x0d".b && SUPPORTED_KEM_IDS.include?(c.echconfig_contents.key_config.kem_id.uint16) }
+      def self.build_spec_group(ech_configs)
+        pairs = ech_configs.to_a.filter { |c| c.version == "\xfe\x0d".b && SUPPORTED_KEMS.key?(c.echconfig_contents.key_config.kem_id.uint16) }
                            .flat_map do |c|
                              c.echconfig_contents.key_config.cipher_suites
-                              .filter { |cs| SUPPORTED_KDF_IDS.include?(cs.kdf_id.uint16) && SUPPORTED_AEAD_IDS.include?(cs.aead_id.uint16) }
+                              .filter { |cs| SUPPORTED_KDFS.key?(cs.kdf_id.uint16) && SUPPORTED_AEADS.key?(cs.aead_id.uint16) }
                               .map { |cs| [c, cs] }
                            end
-        return Err.new('ECHConfigList did not include any pair of ECHConfig and HpkeSymmetricCipherSuite that echspec supports', nil) \
-          if pairs.empty?
-
-        pairs.each do |ech_config, cipher_suite|
-          result = Generic4_11.new.do_validate_ech_config_and_cipher_suite(hostname, port, ech_config, cipher_suite)
-          next if result.is_a?(Ok)
-
-          details = format(
-            '%<details>s (config_id: %<config_id>d, kdf_id: 0x%<kdf_id>04x, aead_id: 0x%<aead_id>04x)',
-            details: result.details,
-            config_id: ech_config.echconfig_contents.key_config.config_id,
-            kdf_id: cipher_suite.kdf_id.uint16,
-            aead_id: cipher_suite.aead_id.uint16
-          )
-          return Err.new(details, result.message_stack)
+        if pairs.empty?
+          err = Err.new('ECHConfigList did not include any pair of ECHConfig and HpkeSymmetricCipherSuite that echspec supports', nil)
+          return SpecGroup.new(section, [SpecCase.new(description, ->(_, _, _) { err })])
         end
 
-        Ok.new(nil)
+        spec_cases = pairs.map do |ech_config, cipher_suite|
+          key_config = ech_config.echconfig_contents.key_config
+          desc = format(
+            'accepts ECH and completes the handshake with ECHConfig (config_id: %<config_id>d, KEM: %<kem>s) and HpkeSymmetricCipherSuite (KDF: %<kdf>s, AEAD: %<aead>s).',
+            config_id: key_config.config_id,
+            kem: SUPPORTED_KEMS[key_config.kem_id.uint16],
+            kdf: SUPPORTED_KDFS[cipher_suite.kdf_id.uint16],
+            aead: SUPPORTED_AEADS[cipher_suite.aead_id.uint16]
+          )
+          SpecCase.new(
+            desc,
+            ->(hostname, port, _) { Generic4_11.new.do_validate_ech_config_and_cipher_suite(hostname, port, ech_config, cipher_suite) }
+          )
+        end
+        SpecGroup.new(section, spec_cases)
       end
       # rubocop: enable Metrics/AbcSize
       # rubocop: enable Metrics/CyclomaticComplexity
