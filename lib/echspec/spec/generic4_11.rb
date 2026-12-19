@@ -41,12 +41,15 @@ module EchSpec
       # rubocop: disable Metrics/CyclomaticComplexity
       # rubocop: disable Metrics/PerceivedComplexity
       def self.build_spec_group(ech_configs)
-        pairs = ech_configs.to_a.filter { |c| c.version == "\xfe\x0d".b && SUPPORTED_KEMS.key?(c.echconfig_contents.key_config.kem_id.uint16) }
-                           .flat_map do |c|
-                             c.echconfig_contents.key_config.cipher_suites
-                              .filter { |cs| SUPPORTED_KDFS.key?(cs.kdf_id.uint16) && SUPPORTED_AEADS.key?(cs.aead_id.uint16) }
-                              .map { |cs| [c, cs] }
-                           end
+        supported_ech_configs = ech_configs.to_a.filter do |c|
+          c.version == "\xfe\x0d".b && SUPPORTED_KEMS.key?(c.echconfig_contents.key_config.kem_id.uint16)
+        end
+        pairs = supported_ech_configs.flat_map do |c|
+          supported_cipher_suites = c.echconfig_contents.key_config.cipher_suites.filter do |cs|
+            SUPPORTED_KDFS.key?(cs.kdf_id.uint16) && SUPPORTED_AEADS.key?(cs.aead_id.uint16)
+          end
+          supported_cipher_suites.map { |cs| [c, cs] }
+        end
         if pairs.empty?
           err = Err.new('ECHConfigList did not include any pair of ECHConfig and HpkeSymmetricCipherSuite that echspec supports', nil)
           return SpecGroup.new(section, [SpecCase.new(description, ->(_, _, _) { err })])
