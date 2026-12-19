@@ -148,7 +148,7 @@ module EchSpec
         )
 
         selector = proc { |x| TLS13Client.select_ech_hpke_cipher_suite(x) }
-        ch, inner, = TTTLS13::Ech.offer_ech(inner, ech_config, selector)
+        ch, inner, = TTTLS13::ECH.offer_ech(inner, ech_config, selector)
         conn.send_record(
           TTTLS13::Message::Record.new(
             type: TTTLS13::Message::ContentType::HANDSHAKE,
@@ -175,7 +175,7 @@ module EchSpec
         )
 
         selector = proc { |x| TLS13Client.select_ech_hpke_cipher_suite(x) }
-        ch, inner, = TTTLS13::Ech.offer_ech(inner, ech_config, selector)
+        ch, inner, = TTTLS13::ECH.offer_ech(inner, ech_config, selector)
         conn.send_record(
           TTTLS13::Message::Record.new(
             type: TTTLS13::Message::ContentType::HANDSHAKE,
@@ -195,7 +195,7 @@ module EchSpec
       def send_ch_inner_with_outer_ech(socket, hostname, ech_config)
         conn = TLS13Client::Connection.new(socket, :client)
         # ClientHelloInner with "encrypted_client_hello" of type outer
-        outer_ech = TTTLS13::Ech.new_grease_ech
+        outer_ech = TTTLS13::ECH.new_grease_ech
         exs, = TLS13Client.gen_ch_extensions(hostname)
         inner = TTTLS13::Message::ClientHello.new(
           cipher_suites: TTTLS13::CipherSuites.new(TLS13Client::DEFAULT_CH_CIPHER_SUITES),
@@ -205,7 +205,7 @@ module EchSpec
         )
 
         selector = proc { |x| TLS13Client.select_ech_hpke_cipher_suite(x) }
-        ch, inner, = TTTLS13::Ech.offer_ech(inner, ech_config, selector)
+        ch, inner, = TTTLS13::ECH.offer_ech(inner, ech_config, selector)
         conn.send_record(
           TTTLS13::Message::Record.new(
             type: TTTLS13::Message::ContentType::HANDSHAKE,
@@ -224,7 +224,7 @@ module EchSpec
 
       def send_ch_inner_with_malformed_ech(socket, hostname, ech_config)
         conn = TLS13Client::Connection.new(socket, :client)
-        inner_ech = MalformedInnerEch.new(TTTLS13::Ech.new_grease_ech)
+        inner_ech = MalformedInnerECH.new(TTTLS13::ECH.new_grease_ech)
         exs, = TLS13Client.gen_ch_extensions(hostname)
         inner = TTTLS13::Message::ClientHello.new(
           cipher_suites: TTTLS13::CipherSuites.new(TLS13Client::DEFAULT_CH_CIPHER_SUITES),
@@ -234,7 +234,7 @@ module EchSpec
         )
 
         selector = proc { |x| TLS13Client.select_ech_hpke_cipher_suite(x) }
-        ch, inner, = TTTLS13::Ech.offer_ech(inner, ech_config, selector)
+        ch, inner, = TTTLS13::ECH.offer_ech(inner, ech_config, selector)
         conn.send_record(
           TTTLS13::Message::Record.new(
             type: TTTLS13::Message::ContentType::HANDSHAKE,
@@ -267,7 +267,7 @@ module EchSpec
       #     } ECHClientHello;
       #
       # https://datatracker.ietf.org/doc/html/rfc9849#section-5
-      class MalformedInnerEch < TTTLS13::Message::Extension::ECHClientHello
+      class MalformedInnerECH < TTTLS13::Message::Extension::ECHClientHello
         using TTTLS13::Refinements
 
         # @param ech [TTTLS13::Message::Extension::ECHClientHello] of type outer; its fields follow type inner

@@ -60,7 +60,7 @@ module EchSpec
           extensions: new_exs
         )
         ech_state.ctx.increment_seq # invalidly increment of the sequence number
-        ch, inner = TTTLS13::Ech.offer_new_ech(inner, ech_state)
+        ch, inner = TTTLS13::ECH.offer_new_ech(inner, ech_state)
         conn.send_record(
           TTTLS13::Message::Record.new(
             type: TTTLS13::Message::ContentType::HANDSHAKE,

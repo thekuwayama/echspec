@@ -84,7 +84,7 @@ module EchSpec
         )
 
         selector = proc { |x| TLS13Client.select_ech_hpke_cipher_suite(x) }
-        ch, inner, = TTTLS13::Ech.offer_ech(inner, ech_config, selector)
+        ch, inner, = TTTLS13::ECH.offer_ech(inner, ech_config, selector)
         conn.send_record(
           TTTLS13::Message::Record.new(
             type: TTTLS13::Message::ContentType::HANDSHAKE,
@@ -128,12 +128,12 @@ module EchSpec
           inner.extensions.remove_and_replace!([])
 
         # Encrypted ClientHello Configuration
-        ech_state, enc = TTTLS13::Ech.encrypted_ech_config(
+        ech_state, enc = TTTLS13::ECH.encrypted_ech_config(
           ech_config,
           selector
         )
-        encoded = TTTLS13::Ech.encode_ch_inner(inner, ech_state.maximum_name_length, replaced)
-        overhead_len = TTTLS13::Ech.aead_id2overhead_len(
+        encoded = TTTLS13::ECH.encode_ch_inner(inner, ech_state.maximum_name_length, replaced)
+        overhead_len = TTTLS13::ECH.aead_id2overhead_len(
           ech_state.cipher_suite.aead_id.uint16
         )
 

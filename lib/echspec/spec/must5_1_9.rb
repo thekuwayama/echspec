@@ -58,7 +58,7 @@ module EchSpec
         )
 
         selector = proc { |x| TLS13Client.select_ech_hpke_cipher_suite(x) }
-        ch, inner, = NonzeroPaddingEch.offer_ech(inner, ech_config, selector)
+        ch, inner, = NonzeroPaddingECH.offer_ech(inner, ech_config, selector)
         conn.send_record(
           TTTLS13::Message::Record.new(
             type: TTTLS13::Message::ContentType::HANDSHAKE,
@@ -75,22 +75,27 @@ module EchSpec
         recv
       end
 
-      class NonzeroPaddingEch < TTTLS13::Ech
+      NonzeroPaddingECH = TTTLS13::ECH.dup
+      module NonzeroPaddingECH
         NON_ZERO = "\x11".freeze
 
-        # @param s [String]
-        # @param server_name_length [Integer]
-        # @param maximum_name_length [Integer]
-        #
-        # @return [String]
-        def self.padding_encoded_ch_inner(s,
-                                          server_name_length,
-                                          maximum_name_length)
-          padding_len = super.length - s.length
-          # at least one non-zero byte is needed for this test case
-          padding_len = 32 if padding_len.zero?
-          s + NON_ZERO * padding_len # padding with non-zero value
-        end
+        singleton_class.prepend(
+          Module.new do
+            # @param s [String]
+            # @param server_name_length [Integer]
+            # @param maximum_name_length [Integer]
+            #
+            # @return [String]
+            def padding_encoded_ch_inner(s,
+                                         server_name_length,
+                                         maximum_name_length)
+              padding_len = super.length - s.length
+              # at least one non-zero byte is needed for this test case
+              padding_len = 32 if padding_len.zero?
+              s + NON_ZERO * padding_len # padding with non-zero value
+            end
+          end
+        )
       end
     end
   end

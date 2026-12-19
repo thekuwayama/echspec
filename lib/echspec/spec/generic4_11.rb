@@ -95,7 +95,7 @@ module EchSpec
         )
 
         selector = proc { |_| cipher_suite }
-        ch, inner, = TTTLS13::Ech.offer_ech(inner, ech_config, selector)
+        ch, inner, = TTTLS13::ECH.offer_ech(inner, ech_config, selector)
         conn.send_record(
           TTTLS13::Message::Record.new(
             type: TTTLS13::Message::ContentType::HANDSHAKE,
