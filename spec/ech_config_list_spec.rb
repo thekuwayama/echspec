@@ -23,6 +23,12 @@ RSpec.describe ECHConfigList do
     EchSpec::EchConfig.gen_ech_config(public_key, aead_id: HPKE::CHACHA20_POLY1305)
   end
 
+  context 'to_a' do
+    it 'returns ECHConfigs' do
+      expect(ECHConfigList.new([non_compliant_kem, compliant]).to_a).to eq [non_compliant_kem, compliant]
+    end
+  end
+
   context 'compliant_ech_config' do
     it 'returns the compliant ECHConfig' do
       expect(ECHConfigList.new([non_compliant_kem, compliant]).compliant_ech_config).to be compliant

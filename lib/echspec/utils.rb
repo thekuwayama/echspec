@@ -27,6 +27,11 @@ module EchSpec
     end
 
     refine ::ECHConfigList do
+      # @return [Array<ECHConfig>]
+      def to_a
+        @echconfigs
+      end
+
       # @return [Boolean]
       def compliant?
         !compliant_ech_config.nil?
