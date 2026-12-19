@@ -168,7 +168,9 @@ module EchSpec
       def run(fpath, port, hostname, force_compliant, verbose)
         TTTLS13::Logging.logger.level = Logger::WARN
         puts 'TLS Encrypted Client Hello Server'
-        ech_config, must9_rdu = try_get_ech_config_to_offer(fpath, hostname, force_compliant)
+        # from the PEM file, or the HTTPS resource record of hostname
+        ech_configs = try_get_ech_configs(fpath, hostname)
+        ech_config, must9_rdu = try_select_ech_config_to_offer(ech_configs, force_compliant)
 
         generic_rdus = generics.flat_map do |g|
           next [do_run_ech_config_list(port, hostname, ech_configs)] if g == Generic4_11
@@ -194,7 +196,9 @@ module EchSpec
 
         TTTLS13::Logging.logger.level = Logger::WARN
         puts 'TLS Encrypted Client Hello Server'
-        ech_config, must9_rdu = try_get_ech_config_to_offer(fpath, hostname, force_compliant)
+        # from the PEM file, or the HTTPS resource record of hostname
+        ech_configs = try_get_ech_configs(fpath, hostname)
+        ech_config, must9_rdu = try_select_ech_config_to_offer(ech_configs, force_compliant)
 
         generic_rdus = generic_targets.flat_map do |g|
           next [do_run_ech_config_list(port, hostname, ech_configs)] if g == Generic4_11
@@ -252,15 +256,12 @@ module EchSpec
         "https://datatracker.ietf.org/doc/html/rfc9849#section-#{section}"
       end
 
-      # @param fpath [String | NilClass]
-      # @param hostname [String]
+      # @param ech_configs [ECHConfigList]
       # @param force_compliant [Boolean]
       #
       # @return [ECHConfig]
       # @return [ResultDescURL | NilClass] nil if not force_compliant
-      def try_get_ech_config_to_offer(fpath, hostname, force_compliant)
-        # from the PEM file, or the HTTPS resource record of hostname
-        ech_configs = try_get_ech_configs(fpath, hostname)
+      def try_select_ech_config_to_offer(ech_configs, force_compliant)
         # https://datatracker.ietf.org/doc/html/rfc9849#section-9
         must9_rdu = validate_compliant_ech_configs(ech_configs) if force_compliant
         # https://datatracker.ietf.org/doc/html/rfc9849#section-4-11
