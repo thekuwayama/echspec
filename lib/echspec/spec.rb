@@ -168,9 +168,12 @@ module EchSpec
       def run(fpath, port, hostname, force_compliant, verbose)
         TTTLS13::Logging.logger.level = Logger::WARN
         puts 'TLS Encrypted Client Hello Server'
-        ech_config, must9_rdu = try_get_ech_config_to_offer(fpath, hostname, force_compliant)
+        # from the PEM file, or the HTTPS resource record of hostname
+        ech_configs = try_get_ech_configs(fpath, hostname)
+        ech_config, must9_rdu = try_select_ech_config_to_offer(ech_configs, force_compliant)
 
         rdus = do_run(port, hostname, ech_config, generics) +
+               do_run(port, hostname, ech_config, [Generic4_11.build_spec_group(ech_configs)]) +
                [must9_rdu].compact +
                do_run(port, hostname, ech_config, musts)
         print_results(rdus, verbose)
@@ -188,9 +191,14 @@ module EchSpec
 
         TTTLS13::Logging.logger.level = Logger::WARN
         puts 'TLS Encrypted Client Hello Server'
-        ech_config, must9_rdu = try_get_ech_config_to_offer(fpath, hostname, force_compliant)
+        # from the PEM file, or the HTTPS resource record of hostname
+        ech_configs = try_get_ech_configs(fpath, hostname)
+        ech_config, must9_rdu = try_select_ech_config_to_offer(ech_configs, force_compliant)
+
+        generic4_11_targets = sections.include?(Generic4_11.section) ? [Generic4_11.build_spec_group(ech_configs)] : []
 
         rdus = do_run(port, hostname, ech_config, generic_targets) +
+               do_run(port, hostname, ech_config, generic4_11_targets) +
                [must9_rdu].compact +
                do_run(port, hostname, ech_config, must_targets)
         print_results(rdus, verbose)
@@ -228,15 +236,12 @@ module EchSpec
         "https://datatracker.ietf.org/doc/html/rfc9849#section-#{section}"
       end
 
-      # @param fpath [String | NilClass]
-      # @param hostname [String]
+      # @param ech_configs [ECHConfigList]
       # @param force_compliant [Boolean]
       #
       # @return [ECHConfig]
       # @return [ResultDescURL | NilClass] nil if not force_compliant
-      def try_get_ech_config_to_offer(fpath, hostname, force_compliant)
-        # from the PEM file, or the HTTPS resource record of hostname
-        ech_configs = try_get_ech_configs(fpath, hostname)
+      def try_select_ech_config_to_offer(ech_configs, force_compliant)
         # https://datatracker.ietf.org/doc/html/rfc9849#section-9
         must9_rdu = validate_compliant_ech_configs(ech_configs) if force_compliant
         # https://datatracker.ietf.org/doc/html/rfc9849#section-4-11
@@ -300,7 +305,7 @@ module EchSpec
       end
 
       def sections
-        (spec_groups + [Must9]).map(&:section)
+        (spec_groups + [Generic4_11, Must9]).map(&:section)
       end
     end
   end
