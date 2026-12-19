@@ -172,13 +172,8 @@ module EchSpec
         ech_configs = try_get_ech_configs(fpath, hostname)
         ech_config, must9_rdu = try_select_ech_config_to_offer(ech_configs, force_compliant)
 
-        generic_rdus = generics.flat_map do |g|
-          next do_run(port, hostname, ech_config, [Generic4_11.build_spec_group(ech_configs)]) if g == Generic4_11
-
-          do_run(port, hostname, ech_config, [g])
-        end
-
-        rdus = generic_rdus +
+        rdus = do_run(port, hostname, ech_config, generics) +
+               do_run(port, hostname, ech_config, [Generic4_11.build_spec_group(ech_configs)]) +
                [must9_rdu].compact +
                do_run(port, hostname, ech_config, musts)
         print_results(rdus, verbose)
@@ -200,13 +195,10 @@ module EchSpec
         ech_configs = try_get_ech_configs(fpath, hostname)
         ech_config, must9_rdu = try_select_ech_config_to_offer(ech_configs, force_compliant)
 
-        generic_rdus = generic_targets.flat_map do |g|
-          next do_run(port, hostname, ech_config, [Generic4_11.build_spec_group(ech_configs)]) if g == Generic4_11
+        generic4_11_targets = sections.include?(Generic4_11.section) ? [Generic4_11.build_spec_group(ech_configs)] : []
 
-          do_run(port, hostname, ech_config, [g])
-        end
-
-        rdus = generic_rdus +
+        rdus = do_run(port, hostname, ech_config, generic_targets) +
+               do_run(port, hostname, ech_config, generic4_11_targets) +
                [must9_rdu].compact +
                do_run(port, hostname, ech_config, must_targets)
         print_results(rdus, verbose)
@@ -299,9 +291,7 @@ module EchSpec
       end
 
       def generics
-        groups = [Generic3_2_4_2_1].map(&:spec_group)
-        groups += [Generic4_11]
-        groups + [Generic5_1_6, Generic5_1_9, Generic5_1_10, Generic6_1_7_1, Generic6_1_7_4].map(&:spec_group)
+        [Generic3_2_4_2_1, Generic5_1_6, Generic5_1_9, Generic5_1_10, Generic6_1_7_1, Generic6_1_7_4].map(&:spec_group)
       end
 
       def musts
@@ -315,7 +305,7 @@ module EchSpec
       end
 
       def sections
-        (spec_groups + [Must9]).map(&:section)
+        (spec_groups + [Generic4_11, Must9]).map(&:section)
       end
     end
   end
