@@ -57,7 +57,7 @@ $ echspec run research.cloudflare.com
 TLS Encrypted Client Hello Server
         ✔ accepts ECH and completes the handshake using ClientHelloInner. [3.2-4.2.1]
         ✔ accepts ECH and completes the handshake using ClientHelloInner, if it sent HelloRetryRequest. [3.2-4.2.1]
-        ✔ accepts ECH and completes the handshake with each ECHConfig in ECHConfigList and each HpkeSymmetricCipherSuite it offers. [4-11]
+        ✔ accepts ECH and completes the handshake with ECHConfig (config_id: 163, KEM: DHKEM(X25519, HKDF-SHA256)) and HpkeSymmetricCipherSuite (KDF: HKDF-SHA256, AEAD: AES-128-GCM). [4-11]
         ✔ accepts ECH and completes the handshake, if OuterExtensions references "supported_groups" and "key_share", which are contiguous in ClientHelloOuter. [5.1-6]
         ✔ accepts ECH and completes the handshake, if OuterExtensions references "supported_groups" and "key_share", which are not contiguous in ClientHelloOuter. [5.1-6]
         ✔ accepts ECH and completes the handshake, if EncodedClientHelloInner is not padded. [5.1-9]
