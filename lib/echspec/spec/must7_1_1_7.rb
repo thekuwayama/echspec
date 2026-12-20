@@ -41,8 +41,9 @@ module EchSpec
       # @return [EchSpec::Ok | Err]
       def do_validate_ee_retry_configs_after_hrr(hostname, port)
         with_socket(hostname, port) do |socket|
-          recv = send_2nd_ch_with_greased_ech(socket, hostname)
-          validate_ee_ech(recv)
+          transcript = send_2nd_ch_with_greased_ech(socket, hostname)
+          ee, = transcript[TTTLS13::EE]
+          validate_ee_ech(ee)
         rescue ECHConfig::DecodeError
           Err.new('EncryptedExtensions "encrypted_client_hello" extension could not be decoded', message_stack)
         end
@@ -125,16 +126,7 @@ module EchSpec
           cipher_suite: sh.cipher_suite,
           transcript:
         )
-        hs_rcipher = TTTLS13::Endpoint.gen_cipher(
-          sh.cipher_suite,
-          key_schedule.server_handshake_write_key,
-          key_schedule.server_handshake_write_iv
-        )
-        recv = conn.recv_message_skipping_ccs(hs_rcipher, @stack)
-        raise Error::BeforeTargetSituationError, 'not received EncryptedExtensions' \
-          unless recv.is_a?(TTTLS13::Message::EncryptedExtensions)
-
-        recv
+        TLS13Client.recv_server_handshake_messages(conn, transcript, key_schedule, @stack)
       end
       # rubocop: enable Metrics/AbcSize
       # rubocop: enable Metrics/MethodLength
