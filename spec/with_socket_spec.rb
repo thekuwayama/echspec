@@ -37,6 +37,14 @@ module EchSpec
         end
       end
     end
+
+    class SpecV < WithSocket
+      def validate(hostname, port)
+        with_socket(hostname, port) do |_socket|
+          raise EchSpec::Error::MissingHandshakeMessageError, 'ServerHello'
+        end
+      end
+    end
   end
 end
 
@@ -71,6 +79,13 @@ RSpec.describe EchSpec::Spec::WithSocket do
       result = EchSpec::Spec::SpecW.new.validate('localhost', 4433)
       expect(result).to be_a EchSpec::Err
       expect(result.details).to eq 'not received ClientHello'
+      expect(result.message_stack).to eq '{}'
+    end
+
+    it 'should return Err(details, message_stack), raised MissingHandshakeMessageError' do
+      result = EchSpec::Spec::SpecV.new.validate('localhost', 4433)
+      expect(result).to be_a EchSpec::Err
+      expect(result.details).to eq 'did not send expected handshake message: ServerHello'
       expect(result.message_stack).to eq '{}'
     end
   end
