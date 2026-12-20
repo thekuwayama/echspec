@@ -99,7 +99,7 @@ module EchSpec
         end
       end
 
-      # @param transcript [TTTLS13::Transcript] including CH and SH
+      # @param transcript [TTTLS13::Transcript] including CH, SH, EE, CT, CV and SF
       # @param key_schedule [TTTLS13::KeySchedule]
       #
       # @return [EchSpec::Ok | Err]
@@ -111,7 +111,7 @@ module EchSpec
         validate_server_handshake_messages(transcript, key_schedule)
       end
 
-      # @param transcript [TTTLS13::Transcript] including CH and SH
+      # @param transcript [TTTLS13::Transcript] including CH, SH, EE, CT, CV and SF
       # @param key_schedule [TTTLS13::KeySchedule]
       #
       # @return [EchSpec::Ok | Err]
