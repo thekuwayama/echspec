@@ -25,7 +25,7 @@ module EchSpec
       def field_pairs(c)
         ec = c.echconfig_contents
         kc = ec.key_config
-        ext = ec.extensions.octet.unpack1('H*').scan(/.{2}/).join(' ')
+        ext = ec.extensions.encode.unpack1('H*').scan(/.{2}/).join(' ')
         cipher_suite_pairs = kc.cipher_suites.flat_map do |cs|
           [
             ['        kdf_id(hex):', cs.kdf_id.encode.unpack1('H4').scan(/.{2}/).join(' ')],
