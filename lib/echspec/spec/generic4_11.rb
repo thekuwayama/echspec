@@ -98,7 +98,7 @@ module EchSpec
         transcript[TTTLS13::CH] = [inner, inner.serialize]
         recv, = conn.recv_message(TTTLS13::Cryptograph::Passer.new)
         @stack << recv
-        raise Error::BeforeTargetSituationError, 'did not send expected handshake message: ServerHello' \
+        raise Error::MissingHandshakeMessageError, 'ServerHello' \
           unless recv.is_a?(TTTLS13::Message::ServerHello) && !recv.hrr?
 
         sh = recv

@@ -150,7 +150,7 @@ module EchSpec
 
         recv, = conn.recv_message(TTTLS13::Cryptograph::Passer.new)
         stack << recv
-        raise Error::BeforeTargetSituationError, 'did not send expected handshake message: ServerHello' \
+        raise Error::MissingHandshakeMessageError, 'ServerHello' \
           unless recv.is_a?(TTTLS13::Message::ServerHello) && !recv.hrr?
 
         transcript = TTTLS13::Transcript.new
@@ -224,7 +224,7 @@ module EchSpec
         # receive HelloRetryRequest
         recv, = conn.recv_message(TTTLS13::Cryptograph::Passer.new)
         stack << recv
-        raise Error::BeforeTargetSituationError, 'did not send expected handshake message: HelloRetryRequest' \
+        raise Error::MissingHandshakeMessageError, 'HelloRetryRequest' \
           unless recv.is_a?(TTTLS13::Message::ServerHello) && recv.hrr?
 
         [conn, inner, ch, recv, ech_state]
@@ -246,25 +246,25 @@ module EchSpec
           key_schedule.server_handshake_write_iv
         )
         recv = conn.recv_message_skipping_ccs(hs_rcipher, stack)
-        raise Error::BeforeTargetSituationError, 'did not send expected handshake message: EncryptedExtensions' \
+        raise Error::MissingHandshakeMessageError, 'EncryptedExtensions' \
           unless recv.is_a?(TTTLS13::Message::EncryptedExtensions)
 
         transcript[TTTLS13::EE] = [recv, recv.serialize]
         recv, = conn.recv_message(hs_rcipher)
         stack << recv
-        raise Error::BeforeTargetSituationError, 'did not send expected handshake message: Certificate' \
+        raise Error::MissingHandshakeMessageError, 'Certificate' \
           unless recv.is_a?(TTTLS13::Message::Certificate)
 
         transcript[TTTLS13::CT] = [recv, recv.serialize]
         recv, = conn.recv_message(hs_rcipher)
         stack << recv
-        raise Error::BeforeTargetSituationError, 'did not send expected handshake message: CertificateVerify' \
+        raise Error::MissingHandshakeMessageError, 'CertificateVerify' \
           unless recv.is_a?(TTTLS13::Message::CertificateVerify)
 
         transcript[TTTLS13::CV] = [recv, recv.serialize]
         recv, = conn.recv_message(hs_rcipher)
         stack << recv
-        raise Error::BeforeTargetSituationError, 'did not send expected handshake message: Finished' \
+        raise Error::MissingHandshakeMessageError, 'Finished' \
           unless recv.is_a?(TTTLS13::Message::Finished)
 
         transcript[TTTLS13::SF] = [recv, recv.serialize]
