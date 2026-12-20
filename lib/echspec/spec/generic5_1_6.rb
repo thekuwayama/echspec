@@ -69,18 +69,6 @@ module EchSpec
         end
       end
 
-      # @param transcript [TTTLS13::Transcript]
-      # @param key_schedule [TTTLS13::KeySchedule]
-      #
-      # @return [EchSpec::Ok | Err]
-      def validate_handshake(transcript, key_schedule)
-        sh, = transcript[TTTLS13::SH]
-        return Err.new('the last 8 bytes of ServerHello.random did not match accept_confirmation', message_stack) \
-          unless sh.random[-8..] == key_schedule.accept_confirmation
-
-        validate_server_handshake_messages(transcript, key_schedule)
-      end
-
       # rubocop: disable Metrics/AbcSize
       # rubocop: disable Metrics/MethodLength
       def send_ch_with_multiple_outer_extensions(socket, hostname, ech_config, ech)

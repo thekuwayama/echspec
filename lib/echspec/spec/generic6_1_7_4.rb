@@ -1,6 +1,5 @@
 module EchSpec
   module Spec
-    # rubocop: disable Metrics/ClassLength
     class Generic6_1_7_4 < WithSocket
       # Next, it constructs a partial ClientHelloOuterAAD as it does a
       # standard ClientHello, with the exception of the following rules:
@@ -115,18 +114,6 @@ module EchSpec
 
           Ok.new(nil)
         end
-      end
-
-      # @param transcript [TTTLS13::Transcript]
-      # @param key_schedule [TTTLS13::KeySchedule | NilClass]
-      #
-      # @return [EchSpec::Ok | Err]
-      def validate_handshake(transcript, key_schedule)
-        sh, = transcript[TTTLS13::SH]
-        return Err.new('the last 8 bytes of ServerHello.random did not match accept_confirmation', message_stack) \
-          unless sh.random[-8..] == key_schedule.accept_confirmation
-
-        validate_server_handshake_messages(transcript, key_schedule)
       end
 
       # rubocop: disable Metrics/AbcSize
@@ -388,6 +375,5 @@ module EchSpec
         )
       end
     end
-    # rubocop: enable Metrics/ClassLength
   end
 end
