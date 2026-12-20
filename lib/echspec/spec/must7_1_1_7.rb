@@ -109,7 +109,7 @@ module EchSpec
 
         # receive ServerHello
         recv = conn.recv_message_skipping_ccs(TTTLS13::Cryptograph::Passer.new, @stack)
-        raise Error::BeforeTargetSituationError, 'not received ServerHello' \
+        raise Error::BeforeTargetSituationError, 'did not send expected handshake message: ServerHello' \
           unless recv.is_a?(TTTLS13::Message::ServerHello) && !recv.hrr?
 
         # receive EncryptedExtensions

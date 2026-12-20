@@ -150,7 +150,7 @@ module EchSpec
 
         recv, = conn.recv_message(TTTLS13::Cryptograph::Passer.new)
         stack << recv
-        raise Error::BeforeTargetSituationError, 'not received ServerHello' \
+        raise Error::BeforeTargetSituationError, 'did not send expected handshake message: ServerHello' \
           unless recv.is_a?(TTTLS13::Message::ServerHello) && !recv.hrr?
 
         transcript = TTTLS13::Transcript.new
