@@ -83,7 +83,7 @@ module EchSpec
         # receive HelloRetryRequest
         hrr, = conn.recv_message(TTTLS13::Cryptograph::Passer.new)
         @stack << hrr
-        raise Error::BeforeTargetSituationError, 'did not send expected handshake message: HelloRetryRequest' \
+        raise Error::MissingHandshakeMessageError, 'HelloRetryRequest' \
           unless hrr.is_a?(TTTLS13::Message::ServerHello) && hrr.hrr?
         raise Error::BeforeTargetSituationError, 'HelloRetryRequest did not include "key_share" extension' \
           unless hrr.extensions.include?(TTTLS13::Message::ExtensionType::KEY_SHARE)
@@ -109,7 +109,7 @@ module EchSpec
 
         # receive ServerHello
         recv = conn.recv_message_skipping_ccs(TTTLS13::Cryptograph::Passer.new, @stack)
-        raise Error::BeforeTargetSituationError, 'not received ServerHello' \
+        raise Error::MissingHandshakeMessageError, 'ServerHello' \
           unless recv.is_a?(TTTLS13::Message::ServerHello) && !recv.hrr?
 
         # receive EncryptedExtensions
