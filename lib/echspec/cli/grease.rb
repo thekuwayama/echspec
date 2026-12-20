@@ -24,6 +24,9 @@ module EchSpec
       rescue Errno::ECONNREFUSED
         warn "** #{hostname}:#{port} connection refused"
         exit 1
+      rescue Error::BeforeTargetSituationError => e
+        warn "** #{hostname}:#{port} #{e.message}"
+        exit 1
       ensure
         socket&.close
       end
