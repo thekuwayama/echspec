@@ -132,17 +132,18 @@ module EchSpec
       # rubocop: enable Metrics/AbcSize
       # rubocop: enable Metrics/MethodLength
 
+      OUTER_EXTENSIONS = [
+        TTTLS13::Message::ExtensionType::SUPPORTED_GROUPS,
+        TTTLS13::Message::ExtensionType::KEY_SHARE
+      ].freeze
+
       class MultipleOuterExtensions < TTTLS13::Message::Extensions
         # @param _ [Array<TTTLS13::Message::ExtensionType>]
         #
         # @return [TTTLS13::Message::Extensions] for EncodedClientHelloInner
         def remove_and_replace!(_)
-          outer_extensions = [
-            TTTLS13::Message::ExtensionType::SUPPORTED_GROUPS,
-            TTTLS13::Message::ExtensionType::KEY_SHARE
-          ]
-          tmp1 = filter { |k, _| !outer_extensions.include?(k) }
-          tmp2 = filter { |k, _| outer_extensions.include?(k) }
+          tmp1 = filter { |k, _| !OUTER_EXTENSIONS.include?(k) }
+          tmp2 = filter { |k, _| OUTER_EXTENSIONS.include?(k) }
 
           clear
           replaced = TTTLS13::Message::Extensions.new
@@ -168,9 +169,9 @@ module EchSpec
               aad = super
               # signature_algorithms is between supported_groups and key_share in ClientHelloOuter
               not_contiguous = [
-                TTTLS13::Message::ExtensionType::SUPPORTED_GROUPS,
+                OUTER_EXTENSIONS.first,
                 TTTLS13::Message::ExtensionType::SIGNATURE_ALGORITHMS,
-                TTTLS13::Message::ExtensionType::KEY_SHARE
+                *OUTER_EXTENSIONS[1..]
               ]
               not_contiguous.map { |t| aad.extensions.delete(t) }.each { |ex| aad.extensions << ex }
               aad
