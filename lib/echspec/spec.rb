@@ -108,14 +108,14 @@ module EchSpec
         return Err.new('the last 8 bytes of ServerHello.random did not match accept_confirmation', message_stack) \
           unless sh.random[-8..] == key_schedule.accept_confirmation
 
-        validate_server_handshake_messages(transcript, key_schedule)
+        do_validate_handshake_messages(transcript, key_schedule)
       end
 
       # @param transcript [TTTLS13::Transcript] including CH, SH, EE, CT, CV and SF
       # @param key_schedule [TTTLS13::KeySchedule]
       #
       # @return [EchSpec::Ok | Err]
-      def validate_server_handshake_messages(transcript, key_schedule)
+      def do_validate_handshake_messages(transcript, key_schedule)
         ct, = transcript[TTTLS13::CT]
         return Err.new('Certificate was not trusted', message_stack) \
           unless TTTLS13::Endpoint.trusted_certificate?(ct.certificate_list)
