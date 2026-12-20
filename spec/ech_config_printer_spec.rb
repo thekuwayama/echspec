@@ -3,10 +3,6 @@ require_relative 'spec_helper'
 using EchSpec::Refinements
 
 RSpec.describe EchSpec::CLI::EchConfigPrinter do
-  let(:printer) do
-    Class.new { include EchSpec::CLI::EchConfigPrinter }.new
-  end
-
   let(:ech_config) do
     EchSpec::Spec::Must9.parse_pem(File.open("#{__dir__}/../fixtures/echconfigs.pem").read).obj.to_a.first
   end
@@ -27,7 +23,7 @@ RSpec.describe EchSpec::CLI::EchConfigPrinter do
 
   context 'field_pairs' do
     it 'returns fields of ECHConfig without extensions' do
-      expect(printer.field_pairs(ech_config)).to eq [
+      expect(EchSpec::CLI::Resolve.new.field_pairs(ech_config)).to eq [
         ['ECHConfig:', ''],
         ['  version(hex):', 'fe 0d'],
         ['  length(integer):', 58],
@@ -46,7 +42,7 @@ RSpec.describe EchSpec::CLI::EchConfigPrinter do
     end
 
     it 'returns extensions in hex, if ECHConfig has an extension' do
-      expect(printer.field_pairs(ech_config_with_unknown_extension).last).to eq ['    extensions(hex):', 'fa fa 00 02 01 02']
+      expect(EchSpec::CLI::Resolve.new.field_pairs(ech_config_with_unknown_extension).last).to eq ['    extensions(hex):', 'fa fa 00 02 01 02']
     end
   end
 end
