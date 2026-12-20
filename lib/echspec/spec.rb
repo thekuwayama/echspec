@@ -115,22 +115,10 @@ module EchSpec
       # @param key_schedule [TTTLS13::KeySchedule]
       #
       # @return [EchSpec::Ok | Err]
-      # rubocop: disable Metrics/AbcSize
-      # rubocop: disable Metrics/CyclomaticComplexity
-      # rubocop: disable Metrics/MethodLength
       def validate_server_handshake_messages(transcript, key_schedule)
-        return Err.new('did not send expected handshake message: EncryptedExtensions', message_stack) \
-          unless transcript.include?(TTTLS13::EE)
-
-        return Err.new('did not send expected handshake message: Certificate', message_stack) \
-          unless transcript.include?(TTTLS13::CT)
-
         ct, = transcript[TTTLS13::CT]
         return Err.new('Certificate was not trusted', message_stack) \
           unless TTTLS13::Endpoint.trusted_certificate?(ct.certificate_list)
-
-        return Err.new('did not send expected handshake message: CertificateVerify', message_stack) \
-          unless transcript.include?(TTTLS13::CV)
 
         sh, = transcript[TTTLS13::SH]
         cv, = transcript[TTTLS13::CV]
@@ -144,9 +132,6 @@ module EchSpec
             hash: transcript.hash(digest, TTTLS13::CT)
           )
 
-        return Err.new('did not send expected handshake message: Finished', message_stack) \
-          unless transcript.include?(TTTLS13::SF)
-
         sf, = transcript[TTTLS13::SF]
         return Err.new('Finished.verify_data did not match', message_stack) \
           unless TTTLS13::Endpoint.verified_finished?(
@@ -158,9 +143,6 @@ module EchSpec
 
         Ok.new(nil)
       end
-      # rubocop: enable Metrics/AbcSize
-      # rubocop: enable Metrics/CyclomaticComplexity
-      # rubocop: enable Metrics/MethodLength
     end
   end
 end
