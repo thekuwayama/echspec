@@ -244,6 +244,8 @@ module EchSpec
       # @param key_schedule [TTTLS13::KeySchedule]
       # @param stack [EchSpec::Log::MessageStack]
       #
+      # @raise [EchSpec::Error::BeforeTargetSituationError]
+      #
       # @return [TTTLS13::Transcript]
       def recv_server_handshake_messages(conn, transcript, key_schedule, stack)
         sh, = transcript[TTTLS13::SH]
@@ -253,22 +255,26 @@ module EchSpec
           key_schedule.server_handshake_write_iv
         )
         recv = conn.recv_message_skipping_ccs(hs_rcipher, stack)
-        return transcript unless recv.is_a?(TTTLS13::Message::EncryptedExtensions)
+        raise Error::BeforeTargetSituationError, 'did not send expected handshake message: EncryptedExtensions' \
+          unless recv.is_a?(TTTLS13::Message::EncryptedExtensions)
 
         transcript[TTTLS13::EE] = [recv, recv.serialize]
         recv, = conn.recv_message(hs_rcipher)
         stack << recv
-        return transcript unless recv.is_a?(TTTLS13::Message::Certificate)
+        raise Error::BeforeTargetSituationError, 'did not send expected handshake message: Certificate' \
+          unless recv.is_a?(TTTLS13::Message::Certificate)
 
         transcript[TTTLS13::CT] = [recv, recv.serialize]
         recv, = conn.recv_message(hs_rcipher)
         stack << recv
-        return transcript unless recv.is_a?(TTTLS13::Message::CertificateVerify)
+        raise Error::BeforeTargetSituationError, 'did not send expected handshake message: CertificateVerify' \
+          unless recv.is_a?(TTTLS13::Message::CertificateVerify)
 
         transcript[TTTLS13::CV] = [recv, recv.serialize]
         recv, = conn.recv_message(hs_rcipher)
         stack << recv
-        return transcript unless recv.is_a?(TTTLS13::Message::Finished)
+        raise Error::BeforeTargetSituationError, 'did not send expected handshake message: Finished' \
+          unless recv.is_a?(TTTLS13::Message::Finished)
 
         transcript[TTTLS13::SF] = [recv, recv.serialize]
         transcript
