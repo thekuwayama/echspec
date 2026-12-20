@@ -43,8 +43,9 @@ module EchSpec
       # @return [EchSpec::Ok | Err]
       def do_validate_ee_retry_configs(hostname, port)
         with_socket(hostname, port) do |socket|
-          recv = TLS13Client.send_ch_with_greased_ech(socket, hostname, @stack)
-          validate_ee_ech(recv)
+          transcript, = TLS13Client.send_ch_with_greased_ech(socket, hostname, @stack)
+          ee, = transcript[TTTLS13::EE]
+          validate_ee_ech(ee)
         rescue ECHConfig::DecodeError
           Err.new('EncryptedExtensions "encrypted_client_hello" extension could not be decoded', message_stack)
         end

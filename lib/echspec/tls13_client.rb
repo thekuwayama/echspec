@@ -123,7 +123,8 @@ module EchSpec
       #
       # @raise [EchSpec::Error::BeforeTargetSituationError]
       #
-      # @return [TTTLS13::Message::EncryptedExtensions]
+      # @return [TTTLS13::Transcript]
+      # @return [TTTLS13::KeySchedule]
       # rubocop: disable Metrics/AbcSize
       # rubocop: disable Metrics/MethodLength
       def send_ch_with_greased_ech(socket, hostname, stack)
@@ -165,16 +166,7 @@ module EchSpec
           cipher_suite: sh.cipher_suite,
           transcript:
         )
-        hs_rcipher = TTTLS13::Endpoint.gen_cipher(
-          sh.cipher_suite,
-          key_schedule.server_handshake_write_key,
-          key_schedule.server_handshake_write_iv
-        )
-        recv = conn.recv_message_skipping_ccs(hs_rcipher, stack)
-        raise Error::BeforeTargetSituationError, 'not received EncryptedExtensions' \
-          unless recv.is_a?(TTTLS13::Message::EncryptedExtensions)
-
-        recv
+        [TLS13Client.recv_server_handshake_messages(conn, transcript, key_schedule, stack), key_schedule]
       end
 
       # rubocop: enable Metrics/AbcSize
