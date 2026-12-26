@@ -124,6 +124,7 @@ module EchSpec
       # @raise [EchSpec::Error::BeforeTargetSituationError]
       #
       # @return [TTTLS13::Transcript]
+      # @return [TTTLS13::KeySchedule]
       # rubocop: disable Metrics/AbcSize
       # rubocop: disable Metrics/MethodLength
       def send_ch_with_greased_ech(socket, hostname, stack)
@@ -165,7 +166,7 @@ module EchSpec
           cipher_suite: sh.cipher_suite,
           transcript:
         )
-        TLS13Client.recv_server_handshake_messages(conn, transcript, key_schedule, stack)
+        [TLS13Client.recv_server_handshake_messages(conn, transcript, key_schedule, stack), key_schedule]
       end
 
       # rubocop: enable Metrics/AbcSize

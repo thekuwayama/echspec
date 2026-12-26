@@ -40,56 +40,10 @@ module EchSpec
       # @return [EchSpec::Ok | Err]
       def do_validate_complete_handshake_with_ch_outer(hostname, port)
         with_socket(hostname, port) do |socket|
-          transcript, key_schedule = send_ch_with_greased_ech(socket, hostname)
+          transcript, key_schedule = TLS13Client.send_ch_with_greased_ech(socket, hostname, @stack)
           do_validate_handshake_messages(transcript, key_schedule)
         end
       end
-
-      # rubocop: disable Metrics/AbcSize
-      # rubocop: disable Metrics/MethodLength
-      def send_ch_with_greased_ech(socket, hostname)
-        conn = TLS13Client::Connection.new(socket, :client)
-        inner_ech = TTTLS13::Message::Extension::ECHClientHello.new_inner
-        exs, shared_secret = TLS13Client.gen_ch_extensions(hostname)
-        inner = TTTLS13::Message::ClientHello.new(
-          cipher_suites: TTTLS13::CipherSuites.new(TLS13Client::DEFAULT_CH_CIPHER_SUITES),
-          extensions: exs.merge(
-            TTTLS13::Message::ExtensionType::ENCRYPTED_CLIENT_HELLO => inner_ech
-          )
-        )
-        @stack << inner
-
-        ch = TTTLS13::ECH.new_greased_ch(inner, TTTLS13::ECH.new_grease_ech)
-        conn.send_record(
-          TTTLS13::Message::Record.new(
-            type: TTTLS13::Message::ContentType::HANDSHAKE,
-            messages: [ch],
-            cipher: TTTLS13::Cryptograph::Passer.new
-          )
-        )
-        @stack << ch
-
-        transcript = TTTLS13::Transcript.new
-        transcript[TTTLS13::CH] = [ch, ch.serialize]
-        recv, = conn.recv_message(TTTLS13::Cryptograph::Passer.new)
-        @stack << recv
-        raise Error::MissingHandshakeMessageError, 'ServerHello' \
-          unless recv.is_a?(TTTLS13::Message::ServerHello) && !recv.hrr?
-
-        sh = recv
-        transcript[TTTLS13::SH] = [sh, sh.serialize]
-        kse = sh.extensions[TTTLS13::Message::ExtensionType::KEY_SHARE]
-                .key_share_entry.first
-        key_schedule = TTTLS13::KeySchedule.new(
-          psk: nil,
-          shared_secret: shared_secret.build(kse.group, kse.key_exchange),
-          cipher_suite: sh.cipher_suite,
-          transcript:
-        )
-        [TLS13Client.recv_server_handshake_messages(conn, transcript, key_schedule, @stack), key_schedule]
-      end
-      # rubocop: enable Metrics/AbcSize
-      # rubocop: enable Metrics/MethodLength
     end
   end
 end
