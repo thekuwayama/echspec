@@ -1,6 +1,11 @@
 module EchSpec
   module Spec
     class Generic7_1_1_7 < WithSocket
+      # After sending or forwarding a HelloRetryRequest, the client-facing
+      # server does not repeat the steps in Section 7.1 with the second
+      # ClientHelloOuter. Instead, it continues with the ECHConfig selection
+      # from the first ClientHelloOuter as follows:
+      #
       # If the client-facing server rejected ECH, or if the first ClientHello
       # did not include an "encrypted_client_hello" extension, the client-
       # facing server proceeds with the connection as usual. The server does
