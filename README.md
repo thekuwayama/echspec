@@ -55,6 +55,7 @@ Example output:
 ```sh-session
 $ echspec run research.cloudflare.com
 TLS Encrypted Client Hello Server
+        ✔ accepts GREASE ECH and completes the handshake using ClientHelloOuter. [3.2-4.1.1]
         ✔ accepts ECH and completes the handshake using ClientHelloInner. [3.2-4.2.1]
         ✔ accepts ECH and completes the handshake using ClientHelloInner, if it sent HelloRetryRequest. [3.2-4.2.1]
         ✔ accepts ECH and completes the handshake, if OuterExtensions references "supported_groups" and "key_share", which are contiguous in ClientHelloOuter. [5.1-6]

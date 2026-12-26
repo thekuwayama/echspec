@@ -8,7 +8,7 @@ module EchSpec
 
         TTTLS13::Logging.logger.level = Logger::WARN
         socket = TCPSocket.new(hostname, port)
-        transcript = TLS13Client.send_ch_with_greased_ech(socket, hostname, Log::MessageStack.new)
+        transcript, = TLS13Client.send_ch_with_greased_ech(socket, hostname, Log::MessageStack.new)
         ee, = transcript[TTTLS13::EE]
         ex = ee.extensions[TTTLS13::Message::ExtensionType::ENCRYPTED_CLIENT_HELLO]
 
