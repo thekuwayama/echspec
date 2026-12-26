@@ -48,6 +48,7 @@ module EchSpec
       end
     end
 
+    # rubocop: disable Metrics/ClassLength
     class << self
       # @param hostname [String]
       #
@@ -171,6 +172,97 @@ module EchSpec
 
       # rubocop: enable Metrics/AbcSize
       # rubocop: enable Metrics/MethodLength
+
+      # @param socket [TCPSocket]
+      # @param hostname [String]
+      # @param stack [EchSpec::Log::MessageStack]
+      #
+      # @raise [EchSpec::Error::BeforeTargetSituationError]
+      #
+      # @return [TTTLS13::Transcript]
+      # @return [TTTLS13::KeySchedule]
+      # rubocop: disable Metrics/AbcSize
+      # rubocop: disable Metrics/MethodLength
+      def send_2nd_ch_with_greased_ech(socket, hostname, stack)
+        # send 1st ClientHello with greased ech
+        conn = TLS13Client::Connection.new(socket, :client)
+        inner_ech = TTTLS13::Message::Extension::ECHClientHello.new_inner
+        exs, = TLS13Client.gen_ch_extensions(hostname)
+        # for HRR
+        key_share = TTTLS13::Message::Extension::KeyShare.new(
+          msg_type: TTTLS13::Message::HandshakeType::CLIENT_HELLO,
+          key_share_entry: [] # empty client_shares vector
+        )
+        exs[TTTLS13::Message::ExtensionType::KEY_SHARE] = key_share
+        inner = TTTLS13::Message::ClientHello.new(
+          cipher_suites: TTTLS13::CipherSuites.new(TLS13Client::DEFAULT_CH_CIPHER_SUITES),
+          extensions: exs.merge(
+            TTTLS13::Message::ExtensionType::ENCRYPTED_CLIENT_HELLO => inner_ech
+          )
+        )
+        stack << inner
+
+        ch1 = TTTLS13::ECH.new_greased_ch(inner, TTTLS13::ECH.new_grease_ech)
+        conn.send_record(
+          TTTLS13::Message::Record.new(
+            type: TTTLS13::Message::ContentType::HANDSHAKE,
+            messages: [ch1],
+            cipher: TTTLS13::Cryptograph::Passer.new
+          )
+        )
+        stack << ch1
+
+        # receive HelloRetryRequest
+        hrr, = conn.recv_message(TTTLS13::Cryptograph::Passer.new)
+        stack << hrr
+        raise Error::MissingHandshakeMessageError, 'HelloRetryRequest' \
+          unless hrr.is_a?(TTTLS13::Message::ServerHello) && hrr.hrr?
+        raise Error::BeforeTargetSituationError, 'HelloRetryRequest did not include "key_share" extension' \
+          unless hrr.extensions.include?(TTTLS13::Message::ExtensionType::KEY_SHARE)
+
+        # send 2nd ClientHello; the greased ech is copied from 1st ClientHello
+        new_exs, shared_secret = TLS13Client.gen_newch_extensions(ch1, hrr)
+        ch = TTTLS13::Message::ClientHello.new(
+          legacy_version: ch1.legacy_version,
+          random: ch1.random,
+          legacy_session_id: ch1.legacy_session_id,
+          cipher_suites: ch1.cipher_suites,
+          legacy_compression_methods: ch1.legacy_compression_methods,
+          extensions: new_exs
+        )
+        conn.send_record(
+          TTTLS13::Message::Record.new(
+            type: TTTLS13::Message::ContentType::HANDSHAKE,
+            messages: [ch],
+            cipher: TTTLS13::Cryptograph::Passer.new
+          )
+        )
+        stack << ch
+
+        # receive ServerHello
+        recv = conn.recv_message_skipping_ccs(TTTLS13::Cryptograph::Passer.new, stack)
+        raise Error::MissingHandshakeMessageError, 'ServerHello' \
+          unless recv.is_a?(TTTLS13::Message::ServerHello) && !recv.hrr?
+
+        # receive EncryptedExtensions
+        sh = recv
+        transcript = TTTLS13::Transcript.new
+        transcript[TTTLS13::CH1] = [ch1, ch1.serialize]
+        transcript[TTTLS13::HRR] = [hrr, hrr.serialize]
+        transcript[TTTLS13::CH] = [ch, ch.serialize]
+        transcript[TTTLS13::SH] = [sh, sh.serialize]
+        kse = sh.extensions[TTTLS13::Message::ExtensionType::KEY_SHARE].key_share_entry.first
+        key_schedule = TTTLS13::KeySchedule.new(
+          psk: nil,
+          shared_secret: shared_secret.build(kse.group, kse.key_exchange),
+          cipher_suite: sh.cipher_suite,
+          transcript:
+        )
+        [TLS13Client.recv_server_handshake_messages(conn, transcript, key_schedule, stack), key_schedule]
+      end
+      # rubocop: enable Metrics/AbcSize
+      # rubocop: enable Metrics/MethodLength
+
       # @param conf [ECHConfig::ECHConfigContents::HpkeKeyConfig]
       #
       # @return [Boolean]
@@ -272,6 +364,7 @@ module EchSpec
         transcript
       end
     end
+    # rubocop: enable Metrics/ClassLength
   end
   # rubocop: enable Metrics/ModuleLength
 end
